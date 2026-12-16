@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Kairu TESTING launcher: starts the testing copy's web server if
+# needed (port 8766), then opens it in a Chromium app window.
+# Testing data is stored separately from the live app (different
+# port = different browser storage), so experiments here cannot
+# touch your live tasks/sessions.
+
+set -u
+
+APP_DIR="/home/edroses/Documents/Craft Anything Tests/kairu-todo-testing/app/dist"
+PORT="8766"
+URL="http://127.0.0.1:${PORT}/todo/"
+LOG_FILE="/tmp/kairu-testing-server.log"
+
+server_up() {
+  curl -fsS --max-time 2 "$URL" >/dev/null 2>&1
+}
+
+if ! server_up; then
+  nohup python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$APP_DIR" >"$LOG_FILE" 2>&1 &
+  for _ in $(seq 1 25); do
+    if server_up; then
+      break
+    fi
+    sleep 0.2
+  done
+fi
+
+exec chromium --app="$URL" --no-first-run --no-default-browser-check "$@"

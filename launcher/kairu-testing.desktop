@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Kairu Testing
+GenericName=Kairu Testing (local)
+Comment=Testing copy of your local Kairu app — try new changes here first
+Exec=/home/edroses/.local/bin/kairu-testing
+Icon=kairu
+Terminal=false
+StartupNotify=true
+Categories=Utility;
+Keywords=kairu;testing;todo;focus;
