@@ -256,7 +256,14 @@
     if (t === "light") return "kairu-light";
     return THEMES.indexOf(t) !== -1 ? t : "kairu-dark";
   }
-  function loadTheme() { return normalizeTheme(read(THEME_KEY, null)); }
+  function loadTheme() {
+    var raw = null;
+    try { raw = localStorage.getItem(THEME_KEY); } catch (e) {}
+    if (typeof raw === "string" && raw) {
+      try { var parsed = JSON.parse(raw); if (typeof parsed === "string") raw = parsed; } catch (e) { /* plain-text theme name */ }
+    }
+    return normalizeTheme(raw);
+  }
   function saveTheme(t) { try { localStorage.setItem(THEME_KEY, normalizeTheme(t)); } catch (e) {} }
 
   /* ---------- export ---------- */
