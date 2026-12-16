@@ -19,10 +19,11 @@ things in Testing can never mess up your Live app or its data.
 2. I rebuild Testing and we test it at http://127.0.0.1:8766/todo/
    (click the **Kairu Testing** icon — it starts itself).
 3. If something's wrong, we fix it in Testing, or throw the change away.
-4. When you say **"push it"**, I copy that tested change into the
-   Live app, rebuild Live, and save a new checkpoint.
-5. "Push" only means *promote Testing → Live on this computer*.
-   Nothing is published on the internet.
+4. When you say **"push it"** or **"apply to main"** (both mean the
+   same thing), I copy that tested change into the Live app,
+   rebuild Live, and save a new checkpoint.
+5. "Push" / "apply to main" only means *promote Testing → Live on
+   this computer*. Nothing is published on the internet.
 
 ## Save-points (undo history)
 
