@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairu - Track your time like it matters</title>
+<link rel="stylesheet" href="../assets/todo.css">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-theme="dark">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="main">
+    <div class="content mid">
+      <div class="focus-stats" aria-label="Your focus stats">
+        <span class="fs"><span class="fs-flame">🔥</span><span id="statStreak">0</span></span>
+        <span class="fs"><span class="fs-clock">🕐</span><span id="statToday">0m</span></span>
+        <span class="fs"><span class="fs-check">✔</span><span id="statSessions">0</span></span>
+      </div>
+
+      <div class="focus-center">
+        <div class="tag-pop-wrap">
+          <button type="button" class="btn focus-tag-btn" id="tagBtn" aria-haspopup="true" aria-expanded="false">
+            <span>🏷️ <span id="tagBtnLabel">Add a tag</span></span><span aria-hidden="true">▾</span>
+          </button>
+          <div class="tag-pop hidden-modal" id="tagPop" role="menu">
+            <input type="text" id="tagSearch" placeholder="Search tags" aria-label="Search tags">
+            <div id="tagPopList"></div>
+            <div class="tag-pop-foot"><button type="button" id="manageTagsBtn">🏷️ Manage Tags</button></div>
+          </div>
+        </div>
+        <div class="small muted mt8 hidden-modal" id="linkedTaskLine"></div>
+
+        <div class="timer-zone" id="timerZone">
+          <span class="iter-dot" aria-hidden="true"></span>
+          <span class="iter-label" id="iterLabel">Focus 1 (5 min)</span>
+          <div class="timer-circle" role="timer" aria-label="Focus timer">
+            <div class="timer-phase" id="phaseLabel">Focus</div>
+            <div class="timer-time" id="timeDisplay">05:00</div>
+          </div>
+        </div>
+
+        <div class="focus-controls">
+          <button type="button" class="btn btn-green start-btn" id="startBtn">▶&nbsp; Start Focus Session</button>
+          <button type="button" class="btn btn-primary start-btn hidden-modal" id="pauseBtn">Pause</button>
+          <button type="button" class="btn btn-danger-ghost start-btn hidden-modal" id="stopBtn">End session</button>
+          <button type="button" class="icon-btn sound-btn" id="soundBtn" aria-label="Mute sound" aria-pressed="false" title="Notification sounds">🔊</button>
+        </div>
+
+        <div class="focus-tabs">
+          <button type="button" class="btn" id="configureBtn">⚙️ Configure</button>
+          <button type="button" class="btn" id="logBtn">✎ Log</button>
+          <button type="button" class="btn" id="todoBtn">☑ Todo</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Configure modal -->
+<div class="overlay hidden-modal" id="configureModal">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
+    <div class="modal-head"><h2 id="cfgTitle">Focus Settings</h2>
+      <button type="button" class="icon-btn" data-close="configureModal" aria-label="Close">×</button></div>
+    <div class="mt16">
+      <div class="cfg-row">
+        <div><div class="cfg-label">Timer Type</div></div>
+        <div class="segmented" role="group" aria-label="Timer type">
+          <button type="button" id="modeTimer">Timer</button>
+          <button type="button" id="modeStopwatch">Stopwatch</button>
+        </div>
+      </div>
+      <div class="cfg-row">
+        <div><div class="cfg-label">Focus Duration</div><div class="cfg-desc">Minutes per focus segment</div></div>
+        <span class="stepper"><button type="button" data-step="focusMinutes:-1" aria-label="Decrease focus duration">−</button><input id="cfgFocus" type="number" min="1" max="180" aria-label="Focus duration in minutes"><button type="button" data-step="focusMinutes:1" aria-label="Increase focus duration">+</button></span>
+      </div>
+      <div class="cfg-row">
+        <div><div class="cfg-label">Break Duration</div><div class="cfg-desc">Regular breaks between focus sessions</div></div>
+        <span class="stepper"><button type="button" data-step="breakMinutes:-1" aria-label="Decrease break duration">−</button><input id="cfgBreak" type="number" min="0" max="60" aria-label="Break duration in minutes"><button type="button" data-step="breakMinutes:1" aria-label="Increase break duration">+</button></span>
+      </div>
+      <div class="cfg-row">
+        <div><div class="cfg-label">Iterations</div><div class="cfg-desc">How many focus segments in this session</div></div>
+        <span class="stepper"><button type="button" data-step="iterations:-1" aria-label="Decrease iterations">−</button><input id="cfgIterations" type="number" min="1" max="12" aria-label="Iterations"><button type="button" data-step="iterations:1" aria-label="Increase iterations">+</button></span>
+      </div>
+      <div class="cfg-row">
+        <div><div class="cfg-label">Long Break</div><div class="cfg-desc">Extended breaks every 4 iterations</div></div>
+        <span class="stepper"><button type="button" data-step="longBreakMinutes:-1" aria-label="Decrease long break duration">−</button><input id="cfgLongBreak" type="number" min="0" max="60" aria-label="Long break duration in minutes"><button type="button" data-step="longBreakMinutes:1" aria-label="Increase long break duration">+</button></span>
+      </div>
+      <div class="cfg-row">
+        <div><div class="cfg-label">Total Time: <span id="cfgTotal" class="muted">5 min</span></div>
+        <div class="cfg-label">Session Ends: <span id="cfgEnds" class="muted">—</span></div></div>
+      </div>
+      <div class="mt8">
+        <div class="cfg-label">Session Preview</div>
+        <div class="preview-segs" id="cfgPreview"></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button type="button" class="btn btn-primary" data-close="configureModal">Done</button></div>
+  </div>
+</div>
+
+<!-- Log modal -->
+<div class="overlay hidden-modal" id="logModal">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="logTitle">
+    <div class="modal-head"><h2 id="logTitle">Log Your Work</h2>
+      <button type="button" class="icon-btn" data-close="logModal" aria-label="Close">×</button></div>
+    <p class="modal-sub">Track what you're focusing on during this session</p>
+    <form class="modal-form" id="logForm">
+      <label class="field"><span>Session Title</span>
+        <input type="text" id="logTitleInput" placeholder="Enter a title for this session"></label>
+      <label class="field"><span>Task Description</span>
+        <textarea class="input" id="logDescInput" placeholder="What are you working on?"></textarea></label>
+      <div class="spread">
+        <span class="muted small" id="logStatus">No pending changes</span>
+        <button type="submit" class="btn btn-primary" id="logSaveBtn" disabled>Up to Date</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Todo modal -->
+<div class="overlay hidden-modal" id="todoModal">
+  <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="todoModalTitle">
+    <div class="modal-head"><h2 id="todoModalTitle">Task Management</h2>
+      <button type="button" class="icon-btn" data-close="todoModal" aria-label="Close">×</button></div>
+    <div class="tabs" role="tablist" aria-label="Task views">
+      <button type="button" role="tab" id="miniTodoTab" aria-selected="true">Todo List</button>
+      <button type="button" role="tab" id="miniKanbanTab" aria-selected="false">Kanban Board</button>
+    </div>
+    <div id="miniTodoPane" class="mt16">
+      <form class="row" id="miniAddForm">
+        <input type="text" id="miniTaskInput" placeholder="Add a new task..." aria-label="Add a new task" style="flex:1;min-width:180px">
+        <select class="input" id="miniTagSelect" aria-label="Select tag" style="width:auto"><option value="">Select tag</option></select>
+        <button type="submit" class="btn btn-primary">Add task</button>
+      </form>
+      <div id="miniTaskList" class="mt16"></div>
+    </div>
+    <div id="miniKanbanPane" class="mt16 hidden-modal">
+      <div class="kanban-board3" id="miniBoard" style="margin-top:0"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/store.js"></script>
+<script src="../assets/shell.js"></script>
+<script src="../assets/focus.js"></script>
+</body>
+</html>

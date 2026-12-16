@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairu - Track your time like it matters</title>
+<link rel="stylesheet" href="../assets/todo.css">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-theme="dark">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <div class="mobile-bar">
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+      <span class="mobile-brand">
+        <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>
+        Kairu
+      </span>
+    </div>
+
+    <div class="content" id="todoView">
+      <h1>Todo List</h1>
+      <p class="subtitle">Plan your day and track your tasks</p>
+
+      <form class="add-card" id="addForm">
+        <div class="add-row">
+          <input id="taskInput" type="text" placeholder="Add a new task..." autocomplete="off" aria-label="Add a new task">
+          <button type="submit" class="add-btn" aria-label="Add task">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+        <div class="add-divider"></div>
+        <div class="tag-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 2.9 21 11.3a2 2 0 0 1 0 2.8l-6.9 6.9a2 2 0 0 1-2.8 0L2.9 12.6A2 2 0 0 1 2.4 11V4a1 1 0 0 1 1-1h8a2 2 0 0 1 1.2.9Z"/><circle cx="7.5" cy="7.5" r="1" fill="currentColor"/></svg>
+          <span class="tag-label">Tag:</span>
+          <span class="select-wrap">
+            <svg class="sel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 2.9 21 11.3a2 2 0 0 1 0 2.8l-6.9 6.9a2 2 0 0 1-2.8 0L2.9 12.6A2 2 0 0 1 2.4 11V4a1 1 0 0 1 1-1h8a2 2 0 0 1 1.2.9Z"/></svg>
+            <select id="tagSelect" aria-label="Select tag">
+              <option value="" selected>Select tag</option>
+            </select>
+            <svg class="sel-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
+          <button type="button" class="btn btn-ghost btn-sm" id="manageTagsBtn">Manage tags</button>
+        </div>
+      </form>
+
+      <div class="filters">
+        <label class="pill-select">
+          <select id="statusFilter" aria-label="Filter by status">
+            <option value="active" selected>Active</option>
+            <option value="all">All</option>
+            <option value="completed">Completed</option>
+          </select>
+          <svg class="sel-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </label>
+        <label class="pill-select">
+          <select id="tagFilter" aria-label="Filter by tag">
+            <option value="" selected>All tags</option>
+          </select>
+          <svg class="sel-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </label>
+        <span class="count" id="count" aria-live="polite">Count: 0</span>
+      </div>
+
+      <ul class="task-list" id="taskList"></ul>
+
+      <div class="empty" id="emptyState">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+        <p class="empty-title">No tasks match your filters</p>
+        <p class="empty-sub">Try adjusting your filters to see more tasks.</p>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/store.js"></script>
+<script src="../assets/shell.js"></script>
+<script src="../assets/todo.js"></script>
+</body>
+</html>

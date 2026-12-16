@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairu - Track your time like it matters</title>
+<link rel="stylesheet" href="../assets/todo.css">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-theme="dark" data-analytics-mode="year">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="main">
+    <div class="content wide">
+      <div class="spread">
+        <h1>Yearly Analytics</h1>
+        <div class="row">
+          <button type="button" class="icon-btn" id="yearPrev" aria-label="Previous year">‹</button>
+          <input type="number" id="yearInput" aria-label="Year" style="width:90px;text-align:center">
+          <button type="button" class="icon-btn" id="yearNext" aria-label="Next year">›</button>
+          <div class="tag-pop-wrap">
+            <button type="button" class="btn btn-sm" id="tagFilterBtn" aria-haspopup="true" aria-expanded="false">⛃ Filter tags: <span id="tagFilterBtnLabel">All tags</span></button>
+            <div class="tag-pop hidden-modal" id="tagFilterPop" style="right:0;left:auto"><div id="tagFilterList"></div></div>
+          </div>
+          <button type="button" class="icon-btn" id="exportBtn" aria-label="Export sessions" title="Export sessions">⬇</button>
+        </div>
+      </div>
+
+      <div class="grid4 mt24" id="yearTiles">
+        <div class="tile tile-blue"><div class="tile-label">🕐 Focus Time</div><div class="tile-value" id="yearFocus">0.0h</div></div>
+        <div class="tile tile-blue"><div class="tile-label">✔ Sessions</div><div class="tile-value" id="yearSessions">0</div></div>
+        <div class="tile tile-blue"><div class="tile-label">📅 Focus Days</div><div class="tile-value" id="yearDays">0</div></div>
+        <div class="tile tile-blue"><div class="tile-label">⏱ Avg Session</div><div class="tile-value" id="yearAvg">0.0h</div></div>
+      </div>
+
+      <div class="grid4 mt16" id="bestTiles">
+        <div class="tile tile-green"><div class="tile-label">Best Day</div><div class="tile-value" id="bestDay">No data</div></div>
+        <div class="tile tile-green"><div class="tile-label">Best Week</div><div class="tile-value" id="bestWeek">No data</div></div>
+        <div class="tile tile-green"><div class="tile-label">Best Month</div><div class="tile-value" id="bestMonth">No data</div></div>
+        <div class="tile tile-orange"><div class="tile-label">🔥 Best Streak</div><div class="tile-value" id="bestStreak">No data</div></div>
+      </div>
+
+      <section class="card mt16" aria-label="Category breakdown">
+        <h3>Focus by Tag</h3>
+        <div id="yearBreakdown"></div>
+      </section>
+
+      <section class="card mt16" aria-label="Monthly focus">
+        <h3>Monthly Focus</h3>
+        <div class="month-bars" id="monthBars"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/store.js"></script>
+<script src="../assets/shell.js"></script>
+<script src="../assets/analytics.js"></script>
+</body>
+</html>

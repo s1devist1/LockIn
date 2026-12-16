@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Kairu (local) launcher: starts the local web server if needed,
+# then opens the app in a Chromium app window (no tabs/address bar).
+# Your normal Chromium profile is reused, so tasks/sessions saved
+# in the browser version carry over automatically.
+
+set -u
+
+APP_DIR="/home/edroses/Documents/Craft Anything Tests/kairu-todo-test/app/dist"
+PORT="8765"
+URL="http://127.0.0.1:${PORT}/todo/"
+LOG_FILE="/tmp/kairu-local-server.log"
+
+server_up() {
+  curl -fsS --max-time 2 "$URL" >/dev/null 2>&1
+}
+
+if ! server_up; then
+  nohup python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$APP_DIR" >"$LOG_FILE" 2>&1 &
+  for _ in $(seq 1 25); do
+    if server_up; then
+      break
+    fi
+    sleep 0.2
+  done
+fi
+
+exec chromium --app="$URL" --no-first-run --no-default-browser-check "$@"

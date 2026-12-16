@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairu - Track your time like it matters</title>
+<link rel="stylesheet" href="../assets/todo.css">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-theme="dark">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="main">
+    <div class="content wide">
+      <div class="review-head">
+        <div class="review-date" id="reviewDate">—</div>
+        <div class="review-nav">
+          <button type="button" class="icon-btn" id="prevDay" aria-label="Previous day">‹</button>
+          <button type="button" class="icon-btn" id="nextDay" aria-label="Next day">›</button>
+          <button type="button" class="icon-btn" id="pickDateBtn" aria-label="Pick a date">📅</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="todayBtn">Today</button>
+        </div>
+        <div class="row" style="margin-left:auto">
+          <span class="muted small">🕐 Focus Time<br><strong id="revFocus" style="color:var(--text);font-size:15px">0m</strong></span>
+          <span class="muted small">✔ Sessions<br><strong id="revSessions" style="color:var(--text);font-size:15px">0</strong></span>
+          <button type="button" class="btn" id="addSessionBtn">+ Add session</button>
+        </div>
+      </div>
+      <div id="datePickerWrap" class="hidden-modal mt16" style="max-width:240px">
+        <input type="date" id="datePicker" aria-label="Pick a date">
+      </div>
+
+      <div id="sessionList"></div>
+      <div class="empty-box hidden-modal" id="emptyBox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+        <p>No focus sessions recorded for this day.</p>
+        <p><a href="/focus/" class="btn btn-ghost btn-sm">Start Focus Session</a></p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add / edit session modal -->
+<div class="overlay hidden-modal" id="sessionModal">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="sessionModalTitle">
+    <div class="modal-head"><h2 id="sessionModalTitle">Add session</h2>
+      <button type="button" class="icon-btn" data-close="sessionModal" aria-label="Close">×</button></div>
+    <form class="modal-form" id="sessionForm">
+      <label class="field"><span>Title</span>
+        <input type="text" id="sTitle" placeholder="What did you work on?"></label>
+      <div class="field"><span class="field-label">Tag</span>
+        <div class="row">
+          <select class="input" id="sTag" aria-label="Add a tag" style="flex:1"><option value="">Add a tag</option></select>
+          <button type="button" class="btn btn-ghost btn-sm" id="manageTagsBtn">Manage tags</button>
+        </div>
+      </div>
+      <div class="field"><span class="field-label">Start</span>
+        <div class="form-row" style="grid-template-columns:1.2fr 1fr">
+          <input type="date" id="sStartDate" aria-label="Start date">
+          <input type="text" id="sStartTime" placeholder="11:40 PM" aria-label="Start time">
+        </div>
+      </div>
+      <div class="field"><span class="field-label">End</span>
+        <div class="form-row" style="grid-template-columns:1.2fr 1fr">
+          <input type="date" id="sEndDate" aria-label="End date">
+          <input type="text" id="sEndTime" placeholder="12:40 AM" aria-label="End time">
+        </div>
+        <div class="small muted" style="text-align:right" id="sDuration">1h</div>
+      </div>
+      <div class="field">
+        <span class="field-label spread"><span>Notes</span>
+          <span class="toolbar">
+            <button type="button" data-md="bold" title="Bold" aria-label="Bold">B</button>
+            <button type="button" data-md="italic" title="Italic" aria-label="Italic"><i>I</i></button>
+            <button type="button" data-md="bullet" title="Bullet list" aria-label="Bullet list">•≡</button>
+            <button type="button" data-md="numbered" title="Numbered list" aria-label="Numbered list">1≡</button>
+          </span>
+        </span>
+        <textarea class="input" id="sNotes" placeholder="Use **bold**, *italic*, - for bullets, or 1. for numbered lists"></textarea>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="sFocus" checked>
+        <label for="sFocus" style="flex:1">Focus session</label>
+        <button type="button" class="icon-btn" id="whatCountsBtn" aria-label="What counts as focus?" title="What counts as focus?">ⓘ</button>
+      </div>
+      <div class="info-box hidden-modal" id="whatCountsBox">Checked sessions count as focus time in your stats, analytics and challenges. Unchecked sessions still appear in your day, but don't count as focus. Sessions you add or edit yourself are marked <b>manual</b> — in this local copy they still count, because there is no leaderboard to protect.</div>
+      <div class="warn-box" id="manualNote"><span aria-hidden="true">⚠️</span><span>Manually added sessions are marked manual in your history.</span></div>
+      <div class="modal-foot" style="margin-top:0">
+        <button type="button" class="btn" data-close="sessionModal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="sessionSubmit">Add session</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/store.js"></script>
+<script src="../assets/shell.js"></script>
+<script src="../assets/review.js"></script>
+</body>
+</html>

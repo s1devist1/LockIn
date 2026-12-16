@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairu - Track your time like it matters</title>
+<link rel="stylesheet" href="../assets/todo.css">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-theme="dark">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="main">
+    <div class="content">
+      <h1>Settings</h1>
+      <p class="subtitle">Everything here is local to this browser on this device — no account, nothing is uploaded.</p>
+
+      <section class="card mt24" aria-label="Local profile">
+        <h2>Local Profile</h2>
+        <div class="settings-row">
+          <div style="flex:1;min-width:180px"><div class="cfg-label">Display Name</div>
+            <input type="text" id="setName" placeholder="Enter your display name" class="mt8"></div>
+          <button type="button" class="btn btn-sm" id="saveNameBtn">Save</button>
+        </div>
+        <div class="settings-row">
+          <div style="flex:1;min-width:180px"><div class="cfg-label">Primary Focus</div>
+            <input type="text" id="setPrimary" placeholder="What is your main focus?" maxlength="30" class="mt8">
+            <div class="counter"><span id="primaryCount">0</span>/30 characters</div></div>
+          <button type="button" class="btn btn-sm" id="savePrimaryBtn">Save</button>
+        </div>
+        <div class="settings-row">
+          <div style="flex:1;min-width:180px"><div class="cfg-label">Bio</div>
+            <textarea class="input mt8" id="setBio" placeholder="Tell others about yourself..." maxlength="300"></textarea>
+            <div class="counter"><span id="bioCount">0</span>/300 characters</div></div>
+          <button type="button" class="btn btn-sm" id="saveBioBtn">Save</button>
+        </div>
+      </section>
+
+      <section class="card mt16" aria-label="Preferences">
+        <h2>Preferences</h2>
+        <div class="settings-row">
+          <div><div class="cfg-label">Theme</div><div class="cfg-desc">Dark matches the reference app</div></div>
+          <div class="segmented" role="group" aria-label="Theme">
+            <button type="button" id="themeLightBtn">☀ Light</button>
+            <button type="button" id="themeDarkBtn">🌙 Dark</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div><div class="cfg-label">Notification Sounds</div><div class="cfg-desc">Play a sound when a focus segment ends</div></div>
+          <button type="button" class="switch" id="soundSwitch" role="switch" aria-checked="true" aria-label="Notification sounds"><span class="knob"></span></button>
+        </div>
+      </section>
+
+      <section class="card mt16" aria-label="Your data">
+        <h2>Your Data</h2>
+        <div class="settings-row">
+          <div><div class="cfg-label">Export Sessions</div><div class="cfg-desc">Download your focus sessions as a CSV file</div></div>
+          <button type="button" class="btn btn-sm" id="exportSessionsBtn">Export sessions</button>
+        </div>
+        <div class="settings-row">
+          <div><div class="cfg-label">Export All Local Data</div><div class="cfg-desc">Tasks, tags, sessions and settings as JSON</div></div>
+          <button type="button" class="btn btn-sm" id="exportAllBtn">Export all data</button>
+        </div>
+        <div class="settings-row">
+          <div><div class="cfg-label">Reset Focus Data</div><div class="cfg-desc">Removes all your focus sessions. Tasks and tags stay.</div></div>
+          <button type="button" class="btn btn-danger-ghost btn-sm" id="resetFocusBtn">Reset Focus Data</button>
+        </div>
+        <div class="hidden-modal mt8" id="resetConfirm">
+          <div class="warn-box"><span aria-hidden="true">⚠️</span><span style="flex:1">Delete all focus sessions on this device? Tasks and tags will be kept.</span></div>
+          <div class="row mt8" style="justify-content:flex-end">
+            <button type="button" class="btn btn-sm" id="resetCancelBtn">Cancel</button>
+            <button type="button" class="btn btn-danger btn-sm" id="resetConfirmBtn">Reset Focus Data</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card mt16" aria-label="Danger zone" style="border-color:rgba(248,113,113,.35)">
+        <h2 style="color:#f87171">Danger Zone</h2>
+        <div class="settings-row">
+          <div><div class="cfg-label">Clear All Local Data</div><div class="cfg-desc">Removes tasks, tags, sessions, settings and challenge progress from this browser.</div></div>
+          <button type="button" class="btn btn-danger-ghost btn-sm" id="clearAllBtn">Clear all data</button>
+        </div>
+        <div class="hidden-modal mt8" id="clearConfirm">
+          <div class="warn-box"><span aria-hidden="true">⚠️</span><span style="flex:1">Delete everything stored by this local app in this browser? This cannot be undone.</span></div>
+          <div class="row mt8" style="justify-content:flex-end">
+            <button type="button" class="btn btn-sm" id="clearCancelBtn">Cancel</button>
+            <button type="button" class="btn btn-danger btn-sm" id="clearConfirmBtn">Clear all data</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/store.js"></script>
+<script src="../assets/shell.js"></script>
+<script src="../assets/settings.js"></script>
+</body>
+</html>

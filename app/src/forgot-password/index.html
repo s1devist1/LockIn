@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairu - Track your time like it matters</title>
+<link rel="stylesheet" href="../assets/public.css">
+</head>
+<body>
+<main class="auth-main forgot-main">
+  <div class="auth-col">
+    <h1 class="auth-h1">Reset your password</h1>
+    <p class="auth-sub">Enter your email address and we'll send you instructions to reset your password.</p>
+
+    <div class="auth-card forgot-card">
+      <form class="auth-form" data-kind="reset" novalidate style="margin-top:0">
+        <div class="field">
+          <label class="field-label" for="email">Email address</label>
+          <input class="text-input" id="email" name="email" type="email" placeholder="you@example.com" required autocomplete="email">
+        </div>
+        <div class="captcha">
+          <button type="button" class="captcha-box" role="checkbox" aria-checked="false" aria-label="Verify you are human">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <span class="captcha-text">Verify you are human</span>
+          <span class="captcha-brand" aria-hidden="true">
+            <svg class="cf-cloud" viewBox="0 0 40 16" width="40" height="15"><path fill="#f48120" d="M10 13a5 5 0 0 1-.4-9.97A7 7 0 0 1 23.4 2.6 6 6 0 0 1 30 8.2c2 .8 3 2.3 3 4.8H10z"/></svg>
+            <span class="cf-name" style="display:block">CLOUDFLARE</span>
+            <span class="cf-links"><span>Privacy</span> • <span>Help</span></span>
+          </span>
+        </div>
+        <input type="hidden" name="cf-turnstile-response" value="">
+        <button type="submit" class="submit-btn">Send reset link</button>
+      </form>
+      <p class="form-note" role="status"></p>
+    </div>
+
+    <a class="back-home" href="../login/" style="margin-top:28px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Back to login
+    </a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <a class="footer-brand-link" href="../">
+          <span class="footer-logo-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>
+          Kairu
+        </a>
+        <p class="footer-brand-sub">Stay focused, achieve more.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Product</h3>
+        <ul>
+          <li><a href="../">Home</a></li>
+          <li><a href="../login/">Login</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Company</h3>
+        <ul>
+          <li><a href="../contact/">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Legal</h3>
+        <ul>
+          <li><a href="../terms-of-service/">Terms of Service</a></li>
+          <li><a href="../privacy-policy/">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 Kairu. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+<script src="../assets/public.js"></script>
+</body>
+</html>

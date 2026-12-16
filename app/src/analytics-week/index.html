@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairu - Track your time like it matters</title>
+<link rel="stylesheet" href="../assets/todo.css">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-theme="dark" data-analytics-mode="week">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="main">
+    <div class="content wide">
+      <div class="spread">
+        <div class="row">
+          <h1 id="weekTitle" style="margin:0;font-size:22px">—</h1>
+          <button type="button" class="icon-btn" id="weekPrev" aria-label="View previous week">‹</button>
+          <button type="button" class="icon-btn" id="weekNext" aria-label="View next week">›</button>
+          <input type="date" id="weekPicker" aria-label="Pick a date" style="width:auto">
+        </div>
+        <div class="row">
+          <div class="tag-pop-wrap">
+            <button type="button" class="btn btn-sm" id="tagFilterBtn" aria-haspopup="true" aria-expanded="false">⛃ Filter tags: <span id="tagFilterBtnLabel">All tags</span></button>
+            <div class="tag-pop hidden-modal" id="tagFilterPop" style="right:0;left:auto"><div id="tagFilterList"></div></div>
+          </div>
+          <button type="button" class="icon-btn" id="exportBtn" aria-label="Export sessions" title="Export sessions">⬇</button>
+        </div>
+      </div>
+
+      <section class="card mt24" aria-label="Weekly summary">
+        <h3>Weekly Summary</h3>
+        <div class="grid2 mt16" style="gap:10px">
+          <div class="tile tile-blue"><div class="tile-label">🕐 Focus Time</div><div class="tile-value" id="weekFocus">0m</div><div class="small muted" id="weekPrev">Previous week: 0m</div></div>
+          <div class="tile tile-blue"><div class="tile-label">✔ Sessions</div><div class="tile-value" id="weekSessions">0</div></div>
+        </div>
+        <div class="week-grid" id="weekGrid"></div>
+        <p class="muted small mt16">Click a day to see its sessions in Day view.</p>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/store.js"></script>
+<script src="../assets/shell.js"></script>
+<script src="../assets/analytics.js"></script>
+</body>
+</html>

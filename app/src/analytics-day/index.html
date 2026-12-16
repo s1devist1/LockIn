@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairu - Track your time like it matters</title>
+<link rel="stylesheet" href="../assets/todo.css">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-theme="dark" data-analytics-mode="day">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="main">
+    <div class="content wide">
+      <div class="spread">
+        <div class="row">
+          <h1 id="dayTitle" style="margin:0">—</h1>
+          <button type="button" class="icon-btn" id="dayPrev" aria-label="View previous day">‹</button>
+          <button type="button" class="icon-btn" id="dayNext" aria-label="View next day">›</button>
+          <input type="date" id="dayPicker" aria-label="Pick a date" style="width:auto">
+        </div>
+        <div class="row">
+          <div class="tag-pop-wrap">
+            <button type="button" class="btn btn-sm" id="tagFilterBtn" aria-haspopup="true" aria-expanded="false">⛃ Filter tags: <span id="tagFilterBtnLabel">All tags</span></button>
+            <div class="tag-pop hidden-modal" id="tagFilterPop" style="right:0;left:auto"><div id="tagFilterList"></div></div>
+          </div>
+          <button type="button" class="icon-btn" id="exportBtn" aria-label="Export sessions" title="Export sessions">⬇</button>
+        </div>
+      </div>
+
+      <div class="grid2 mt24">
+        <div class="tile tile-blue" style="padding:22px"><div class="tile-label">🕐 Focus Time</div><div class="muted small">Total Minutes</div><div class="tile-value" style="font-size:26px" id="dayFocus">0m</div></div>
+        <div class="tile tile-blue" style="padding:22px"><div class="tile-label">✔ Focus Sessions</div><div class="muted small">Total Sessions</div><div class="tile-value" style="font-size:26px" id="daySessions">0</div></div>
+      </div>
+
+      <section class="card mt16" aria-label="Focus time by tag">
+        <h3>Focus Time by Tag</h3>
+        <p class="muted small">See how you spent your focus time across different tags</p>
+        <div id="byTag" class="mt8"></div>
+      </section>
+
+      <section class="card mt16" aria-label="Daily timeline">
+        <h3>Daily Timeline</h3>
+        <div id="dayTimeline"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/store.js"></script>
+<script src="../assets/shell.js"></script>
+<script src="../assets/analytics.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairu - Track your time like it matters</title>
+<link rel="stylesheet" href="../assets/todo.css">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-theme="dark">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="main">
+    <div class="content">
+      <div class="trophy-head">
+        <div class="row" style="justify-content:center">
+          <button type="button" class="icon-btn" id="chPrev" aria-label="Previous month">‹</button>
+          <h1 style="margin:0">🏆 <span id="chMonthName">December</span></h1>
+          <button type="button" class="icon-btn" id="chNext" aria-label="Next month">›</button>
+        </div>
+        <p class="subtitle" id="chTagline">End the year strong - maintain your focus through December!</p>
+        <p class="small muted mt8" id="chMonthLabel">December 2026</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Challenge views">
+        <button type="button" role="tab" id="tabOverview" aria-selected="true">Overview</button>
+        <button type="button" role="tab" id="tabProgress" aria-selected="false">Your Progress</button>
+        <button type="button" role="tab" id="tabSettings" aria-selected="false">Settings</button>
+      </div>
+
+      <!-- Overview -->
+      <div id="paneOverview">
+        <div class="tile tile-blue mt16"><span class="small">🧑‍🤝‍🧑 Local challenge · just you — nothing is shared online</span></div>
+        <section class="card mt16" style="text-align:center">
+          <div style="font-size:26px" aria-hidden="true">🏆</div>
+          <h2 id="enrollTitle">Join the Challenge</h2>
+          <p class="muted">Build consistent focus habits</p>
+          <div class="mt16">
+            <button type="button" class="btn btn-primary" id="enrollBtn">🏆 Enroll in Challenge</button>
+          </div>
+          <p class="small muted mt8" id="enrollNote">The challenge has already started, but you can still enroll</p>
+        </section>
+        <section class="card mt16" aria-label="Challenge overview">
+          <h3>Challenge Overview</h3>
+          <div class="mt16" style="display:flex;flex-direction:column;gap:16px">
+            <div class="row"><span class="kcol-count" style="margin:0;background:#2563eb;color:#fff;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px">◎</span>
+              <span><strong style="color:var(--text)">Goal</strong><br><span class="muted small" id="goalText">Focus for at least 25 minutes on as many days as possible in December</span></span></div>
+            <div class="row"><span class="kcol-count" style="margin:0;background:#16a34a;color:#fff;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px">📅</span>
+              <span><strong style="color:var(--text)">Duration</strong><br><span class="muted small" id="durationText">December 1 - December 31, 2026</span></span></div>
+            <div class="row"><span class="kcol-count" style="margin:0;background:#9333ea;color:#fff;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px">🧑</span>
+              <span><strong style="color:var(--text)">Focus</strong><br><span class="muted small">Consistency over quantity - build lasting habits</span></span></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Your Progress -->
+      <div id="paneProgress" class="hidden-modal">
+        <div id="notEnrolled" class="card mt16" style="text-align:center">
+          <h3>Challenge Progress</h3>
+          <p class="muted mt8">You're not enrolled in this challenge</p>
+          <p class="muted small">Enroll now to start tracking your progress</p>
+          <div class="mt16"><button type="button" class="btn btn-primary" id="enrollNowBtn">Enroll Now</button></div>
+        </div>
+        <div id="enrolledView" class="hidden-modal">
+          <div class="grid3 mt16">
+            <div class="tile tile-green"><div class="tile-label">✔ Qualifying Days</div><div class="tile-value" id="progDays">0</div></div>
+            <div class="tile tile-green"><div class="tile-label">🕐 Total Focus</div><div class="tile-value" id="progTotal">0m</div></div>
+            <div class="tile tile-green"><div class="tile-label">Today</div><div class="tile-value" id="progToday">0m</div></div>
+          </div>
+          <div class="card mt16">
+            <div class="spread"><strong style="color:var(--text);font-size:14px" id="progBarLabel">0 of 0 days</strong><span class="small muted" id="progStreak"></span></div>
+            <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+            <p class="muted small mt8" id="progMsg"></p>
+            <div class="cal-grid mt16" id="progCal" aria-label="Challenge calendar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div id="paneSettings" class="hidden-modal">
+        <section class="card mt16" aria-label="Challenge settings">
+          <h3>Challenge Settings</h3>
+          <div class="settings-row">
+            <div><div class="cfg-label">Enrolled</div><div class="cfg-desc">Track your progress for this month's challenge</div></div>
+            <button type="button" class="switch" id="enrollSwitch" role="switch" aria-checked="false" aria-label="Enrolled in challenge"><span class="knob"></span></button>
+          </div>
+          <div class="settings-row">
+            <div><div class="cfg-label">Daily Goal</div><div class="cfg-desc">Minutes of focus that count as a qualifying day</div></div>
+            <span class="row">
+              <input type="number" id="goalInput" min="1" max="1440" style="width:90px" aria-label="Daily goal in minutes">
+              <button type="button" class="btn btn-sm" id="goalSaveBtn">Save</button>
+            </span>
+          </div>
+          <div class="info-box mt16"><span aria-hidden="true">🔒</span><span>This local challenge never leaves your device. There is no community sharing in this copy — only your own progress is tracked.</span></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/store.js"></script>
+<script src="../assets/shell.js"></script>
+<script src="../assets/challenges.js"></script>
+</body>
+</html>

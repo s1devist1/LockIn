@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairu - Track your time like it matters</title>
+<link rel="stylesheet" href="../../assets/todo.css">
+<link rel="stylesheet" href="../../assets/app.css">
+</head>
+<body data-theme="dark">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="main">
+    <div class="content wide">
+      <h1>Kanban Board</h1>
+      <p class="subtitle">Organize your tasks with an intuitive visual workflow. Drag cards between columns, or use the arrows.</p>
+
+      <form class="add-card" id="addForm">
+        <div class="add-row">
+          <input id="taskInput" type="text" placeholder="Add a new task..." autocomplete="off" aria-label="Add a new task">
+          <button type="submit" class="add-btn" aria-label="Add task">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+        <div class="add-divider"></div>
+        <div class="tag-row">
+          <span class="tag-label">Tag:</span>
+          <span class="select-wrap">
+            <select id="tagSelect" aria-label="Select tag"><option value="" selected>Select tag</option></select>
+            <svg class="sel-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
+          <button type="button" class="btn btn-ghost btn-sm" id="manageTagsBtn">Manage tags</button>
+        </div>
+      </form>
+
+      <div class="kanban-board3" id="board"></div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../../assets/store.js"></script>
+<script src="../../assets/shell.js"></script>
+<script src="../../assets/kanban.js"></script>
+</body>
+</html>

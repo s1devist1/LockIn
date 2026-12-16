@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairu - Track your time like it matters</title>
+<link rel="stylesheet" href="../assets/todo.css">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-theme="dark" data-analytics-mode="overview">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="main">
+    <div class="content wide">
+      <div class="spread">
+        <h1>Overview</h1>
+        <div class="row">
+          <div class="tag-pop-wrap">
+            <button type="button" class="btn btn-sm" id="tagFilterBtn" aria-haspopup="true" aria-expanded="false">⛃ Filter tags: <span id="tagFilterBtnLabel">All tags</span></button>
+            <div class="tag-pop hidden-modal" id="tagFilterPop" style="right:0;left:auto">
+              <div id="tagFilterList"></div>
+            </div>
+          </div>
+          <button type="button" class="icon-btn" id="exportBtn" aria-label="Export sessions" title="Export sessions">⬇</button>
+        </div>
+      </div>
+
+      <div class="grid2 mt24">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <section class="card" aria-label="Today's focus">
+            <h2>🕐 Today's Focus</h2>
+            <p class="muted" id="todayTitleDate">—</p>
+            <div class="grid2 mt16" style="gap:10px">
+              <div class="tile tile-blue"><div class="tile-label">🕐 Focus Time</div><div class="tile-value" id="todayFocus">0m</div></div>
+              <div class="tile tile-blue"><div class="tile-label">✔ Sessions</div><div class="tile-value" id="todaySessions">0</div></div>
+            </div>
+          </section>
+          <section class="card" aria-label="Streaks">
+            <h2>🔥 Streaks</h2>
+            <p class="muted" id="streakMsg">5 more minutes needed today to maintain your streak.</p>
+            <div class="grid2 mt16" style="gap:10px">
+              <div class="tile tile-orange"><div class="tile-label">🔥 Current Streak</div><div class="tile-value" id="streakCurrent">0 days</div></div>
+              <div class="tile tile-orange"><div class="tile-label">🏆 Best Streak</div><div class="tile-value" id="streakBest">0 days</div></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="card" aria-label="Monthly calendar">
+          <div class="cal-head">
+            <button type="button" class="icon-btn" id="calPrev" aria-label="Previous month">‹</button>
+            <div class="cal-title" id="calTitle">—</div>
+            <button type="button" class="icon-btn" id="calNext" aria-label="Next month">›</button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="grid3 mt16" style="gap:10px">
+            <div class="tile tile-green"><div class="tile-label">Days Focused</div><div class="tile-value" id="calDaysFocused">0 of 0</div></div>
+            <div class="tile tile-green"><div class="tile-label">Avg Focus Day</div><div class="tile-value" id="calAvg">0m</div></div>
+            <div class="tile tile-green"><div class="tile-label">Total Focus</div><div class="tile-value" id="calTotal">0m</div></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card mt16" aria-label="Lifetime focus">
+        <h2>🏅 Lifetime Focus</h2>
+        <p class="muted">Your total focus achievements since you started using Kairu</p>
+        <div class="grid3 mt16" style="gap:10px">
+          <div class="tile tile-purple"><div class="tile-label">🕐 Total Focus Time</div><div class="tile-value" id="lifeTotal">0m</div></div>
+          <div class="tile tile-purple"><div class="tile-label">✔ Total Sessions</div><div class="tile-value" id="lifeSessions">0</div></div>
+          <div class="tile tile-purple"><div class="tile-label">📅 Focus Days</div><div class="tile-value" id="lifeDays">0</div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/store.js"></script>
+<script src="../assets/shell.js"></script>
+<script src="../assets/analytics.js"></script>
+</body>
+</html>

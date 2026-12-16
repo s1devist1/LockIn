@@ -1,0 +1,19 @@
+# Build output (regenerated from app/src with build.mjs / file copy)
+app/dist/
+
+# Craft Anything project records and captured evidence
+capture/
+checks/
+investigation.cany/
+inbox/
+feed.json
+craft.json
+usage.json
+usage.unreadable.json
+build-activity.log
+
+# Reference screenshots used while exploring the original app
+screenshots/
+
+*.log
+.DS_Store
