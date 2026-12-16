@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=LockIn Testing
+GenericName=LockIn Testing (local)
+Comment=Testing copy of your local LockIn app — try new changes here first
+Exec=/home/edroses/.local/bin/lockin-testing
+Icon=lockin
+Terminal=false
+StartupNotify=true
+Categories=Utility;
+Keywords=lockin;testing;todo;focus;

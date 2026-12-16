@@ -187,7 +187,7 @@
     phaseLabel.textContent = c.mode === "stopwatch" && state.phase === "focus" ? "Focus" : label;
     phaseLabel.className = "timer-phase" + (state.phase === "focus" ? "" : " break");
     iterLabel.textContent = label + " " + state.iteration + " (" + segmentMinutes(state.phase) + " min)";
-    document.title = (state.running ? fmtMMSS(ms) + " · " + label + " — " : "") + "Kairu - Track your time like it matters";
+    document.title = (state.running ? fmtMMSS(ms) + " · " + label + " — " : "") + "LockIn - Track your time like it matters";
     /* controls */
     var active = state.running || state.paused;
     startBtn.classList.toggle("hidden-modal", active);

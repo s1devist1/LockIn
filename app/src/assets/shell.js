@@ -1,4 +1,4 @@
-/* Shared sidebar shell + theme + Manage Tags modal for the local Kairu app. */
+/* Shared sidebar shell + theme + Manage Tags modal for the local LockIn app. */
 (function () {
   "use strict";
   var S = window.KairuStore;
@@ -59,9 +59,9 @@
     var initial = (settings.displayName || "G").trim().charAt(0).toUpperCase() || "G";
 
     aside.innerHTML =
-      '<div class="brand"><a class="brand-home" href="/focus/" aria-label="Kairu home">' +
+      '<div class="brand"><a class="brand-home" href="/focus/" aria-label="LockIn home">' +
         '<span class="brand-icon">' + icon(ICONS.clock) + '</span>' +
-        '<span class="brand-text"><strong>Kairu</strong><small>Stay focused, achieve more</small></span></a></div>' +
+        '<span class="brand-text"><strong>LockIn</strong><small>Stay focused, achieve more</small></span></a></div>' +
       '<div class="side-rule"></div>' +
       '<nav class="side-nav" aria-label="Main">' +
         sectionHtml("plan", "Plan", ICONS.plan, nav.plan,
@@ -119,7 +119,7 @@
       bar.className = "mobile-bar";
       bar.innerHTML = '<button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>' +
-        '<span class="mobile-brand"><span class="brand-icon" aria-hidden="true">' + icon(ICONS.clock) + '</span>Kairu</span>';
+        '<span class="mobile-brand"><span class="brand-icon" aria-hidden="true">' + icon(ICONS.clock) + '</span>LockIn</span>';
       mainEl.insertBefore(bar, mainEl.firstChild);
     }
     var scrim = document.getElementById("scrim");

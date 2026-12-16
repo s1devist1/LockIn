@@ -153,7 +153,7 @@
     document.getElementById("chMonthName").textContent = MONTHS[cur.m];
     document.getElementById("chMonthLabel").textContent = MONTHS[cur.m] + " " + cur.y;
     document.getElementById("chTagline").textContent = TAGLINES[cur.m] || ("Focus consistently through " + MONTHS[cur.m] + " - consistency over quantity.");
-    document.title = MONTHS[cur.m] + " Challenge — Kairu";
+    document.title = MONTHS[cur.m] + " Challenge — LockIn";
     renderOverview();
     if (!document.getElementById("paneProgress").classList.contains("hidden-modal")) renderProgress();
     if (!document.getElementById("paneSettings").classList.contains("hidden-modal")) renderSettings();

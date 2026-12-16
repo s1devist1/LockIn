@@ -1,4 +1,4 @@
-/* Shared styles for the full local Kairu app (loads after todo.css). */
+/* Shared styles for the full local LockIn app (loads after todo.css). */
 body[data-theme="dark"],body[data-theme="kairu-dark"]{
   --focus-circle:radial-gradient(circle at 50% 35%, #064e3b 0%, #022c22 55%, #011a14 100%);
   --focus-fg:#4ade80;

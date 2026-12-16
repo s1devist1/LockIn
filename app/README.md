@@ -1,6 +1,7 @@
-# Kairu — full local rebuild
+# LockIn — full local app
 
-A fully local, personal-use rebuild of the Kairu app. No accounts, no
+A fully local, personal-use app rebuilt from the Kairu app's behaviour
+and renamed LockIn. No accounts, no
 backend, nothing leaves this browser: tasks, tags, focus sessions,
 settings and challenge progress are stored in `localStorage` on this
 device. Leaderboard, Friends, community results, Discord/Reddit links

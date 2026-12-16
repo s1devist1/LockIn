@@ -1,4 +1,4 @@
-/* Kairu local store — all data stays in this browser's localStorage. */
+/* LockIn local store — all data stays in this browser's localStorage. */
 (function () {
   "use strict";
   var TASKS_KEY = "kairu-todo-tasks-v1";
@@ -287,7 +287,7 @@
       var tg = s.tagId ? tagById(s.tagId) : null;
       lines.push([s.id, s.title || "", tg ? tagDisplayName(tg) : "", s.start, s.end || "", sessionMinutes(s), isFocusSession(s) ? "yes" : "no", s.manual ? "manual" : "timer", s.taskText || "", s.note || ""].map(csvEscape).join(","));
     });
-    download("kairu-sessions.csv", lines.join("\n"), "text/csv");
+    download("lockin-sessions.csv", lines.join("\n"), "text/csv");
     return rows.length;
   }
   function exportAllJSON() {
@@ -297,7 +297,7 @@
       settings: loadSettings(), focusSettings: loadFocusSettings(),
       pendingLog: loadPendingLog(), challenges: loadChallenges(), theme: loadTheme()
     };
-    download("kairu-local-data.json", JSON.stringify(data, null, 2), "application/json");
+    download("lockin-local-data.json", JSON.stringify(data, null, 2), "application/json");
   }
 
   window.KairuStore = {

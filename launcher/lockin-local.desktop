@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=LockIn
+GenericName=LockIn (local)
+Comment=Your local LockIn app — Todo, Kanban, Focus, Review, Analytics and Challenges
+Exec=/home/edroses/.local/bin/lockin-local
+Icon=lockin
+Terminal=false
+StartupNotify=true
+Categories=Utility;
+Keywords=lockin;todo;focus;timer;productivity;

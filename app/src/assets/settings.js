@@ -41,8 +41,8 @@
 
   /* theme */
   var THEME_OPTIONS = [
-    { id: "kairu-dark", name: "Kairu Dark", kind: "Dark", swatches: ["#101828", "#1e2939", "#2563eb"] },
-    { id: "kairu-light", name: "Kairu Light", kind: "Light", swatches: ["#f9fafb", "#ffffff", "#2563eb"] },
+    { id: "kairu-dark", name: "LockIn Dark", kind: "Dark", swatches: ["#101828", "#1e2939", "#2563eb"] },
+    { id: "kairu-light", name: "LockIn Light", kind: "Light", swatches: ["#f9fafb", "#ffffff", "#2563eb"] },
     { id: "catppuccin-mocha", name: "Catppuccin Mocha", kind: "Dark", swatches: ["#1e1e2e", "#89b4fa", "#a6e3a1"] },
     { id: "catppuccin-latte", name: "Catppuccin Latte", kind: "Light", swatches: ["#eff1f5", "#1e66f5", "#40a02b"] },
     { id: "everforest-dark", name: "Everforest Dark", kind: "Dark", swatches: ["#2d353b", "#a7c080", "#7fbbb3"] },
