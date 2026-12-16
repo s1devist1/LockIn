@@ -39,12 +39,9 @@
 
       <section class="card mt16" aria-label="Preferences">
         <h2>Preferences</h2>
-        <div class="settings-row">
-          <div><div class="cfg-label">Theme</div><div class="cfg-desc">Dark matches the reference app</div></div>
-          <div class="segmented" role="group" aria-label="Theme">
-            <button type="button" id="themeLightBtn">☀ Light</button>
-            <button type="button" id="themeDarkBtn">🌙 Dark</button>
-          </div>
+        <div class="settings-row" style="align-items:flex-start">
+          <div style="flex:1"><div class="cfg-label">Theme</div><div class="cfg-desc">Pick a look for the whole app. The sun/moon switch in the sidebar jumps between your last dark and light themes.</div>
+          <div class="theme-grid" id="themeGrid" role="radiogroup" aria-label="Theme"></div></div>
         </div>
         <div class="settings-row">
           <div><div class="cfg-label">Notification Sounds</div><div class="cfg-desc">Play a sound when a focus segment ends</div></div>

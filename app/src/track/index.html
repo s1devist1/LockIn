@@ -31,6 +31,29 @@
         <input type="date" id="datePicker" aria-label="Pick a date">
       </div>
 
+      <div class="grid3 mt24">
+        <div class="tile tile-blue"><div class="tile-label">📅 This Week</div><div class="tile-value" id="revWeek">0m</div></div>
+        <div class="tile tile-blue"><div class="tile-label">🗓 This Month</div><div class="tile-value" id="revMonth">0m</div></div>
+        <div class="tile tile-blue"><div class="tile-label">⏱ Avg Session</div><div class="tile-value" id="revAvg">0m</div></div>
+      </div>
+      <div class="info-box mt16" id="revInsight">No focus logged yet for this day.</div>
+
+      <section class="card mt16" aria-label="Day timeline">
+        <h3>Timeline</h3>
+        <div class="day-bar" id="dayBar"><div id="dayBarBlocks"></div></div>
+        <div class="day-bar-hours"><span>12 AM</span><span>4 AM</span><span>8 AM</span><span>12 PM</span><span>4 PM</span><span>8 PM</span><span>12 AM</span></div>
+      </section>
+
+      <div class="row mt16">
+        <input type="text" id="sessionSearch" placeholder="Search sessions…" aria-label="Search sessions" style="flex:1;min-width:180px">
+        <select class="input" id="sessionTypeFilter" aria-label="Filter sessions by type" style="width:auto">
+          <option value="all" selected>All sessions</option>
+          <option value="focus">Focus only</option>
+          <option value="manual">Manual only</option>
+          <option value="timed">Timed only</option>
+        </select>
+      </div>
+
       <div id="sessionList"></div>
       <div class="empty-box hidden-modal" id="emptyBox">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>

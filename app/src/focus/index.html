@@ -30,7 +30,7 @@
             <div class="tag-pop-foot"><button type="button" id="manageTagsBtn">🏷️ Manage Tags</button></div>
           </div>
         </div>
-        <div class="small muted mt8 hidden-modal" id="linkedTaskLine"></div>
+        <div class="linked-task-card hidden-modal" id="linkedTaskLine" style="margin-top:12px"></div>
 
         <div class="timer-zone" id="timerZone">
           <span class="iter-dot" aria-hidden="true"></span>
@@ -102,15 +102,31 @@
 
 <!-- Log modal -->
 <div class="overlay hidden-modal" id="logModal">
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="logTitle">
+  <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="logTitle">
     <div class="modal-head"><h2 id="logTitle">Log Your Work</h2>
       <button type="button" class="icon-btn" data-close="logModal" aria-label="Close">×</button></div>
-    <p class="modal-sub">Track what you're focusing on during this session</p>
+    <p class="modal-sub">Track what you're focusing on during this session. This note is saved with every session you log from the timer, and shows up in Review.</p>
     <form class="modal-form" id="logForm">
       <label class="field"><span>Session Title</span>
         <input type="text" id="logTitleInput" placeholder="Enter a title for this session"></label>
-      <label class="field"><span>Task Description</span>
-        <textarea class="input" id="logDescInput" placeholder="What are you working on?"></textarea></label>
+      <div class="field">
+        <span class="field-label spread"><span>Notes</span>
+          <span class="toolbar">
+            <button type="button" data-md-log="bold" title="Bold" aria-label="Bold">B</button>
+            <button type="button" data-md-log="italic" title="Italic" aria-label="Italic"><i>I</i></button>
+            <button type="button" data-md-log="bullet" title="Bullet list" aria-label="Bullet list">•≡</button>
+            <button type="button" data-md-log="numbered" title="Numbered list" aria-label="Numbered list">1≡</button>
+          </span>
+        </span>
+        <textarea class="input" id="logDescInput" placeholder="Use **bold**, *italic*, - for bullets, or 1. for numbered lists — what are you working on?"></textarea>
+      </div>
+      <div class="form-row">
+        <label class="field"><span>Tag</span>
+          <select class="input" id="logTagSelect" aria-label="Session tag"><option value="">No tag</option></select></label>
+        <label class="field"><span>Linked Todo</span>
+          <select class="input" id="logTaskSelect" aria-label="Linked todo"><option value="">No linked todo</option></select></label>
+      </div>
+      <div class="info-box" id="logInfo">—</div>
       <div class="spread">
         <span class="muted small" id="logStatus">No pending changes</span>
         <button type="submit" class="btn btn-primary" id="logSaveBtn" disabled>Up to Date</button>
@@ -134,6 +150,24 @@
         <select class="input" id="miniTagSelect" aria-label="Select tag" style="width:auto"><option value="">Select tag</option></select>
         <button type="submit" class="btn btn-primary">Add task</button>
       </form>
+      <div class="row mt16" aria-label="Filter tasks">
+        <label class="pill-select">
+          <select id="miniStatusFilter" aria-label="Filter by status">
+            <option value="all" selected>All tasks</option>
+            <option value="active">Active</option>
+            <option value="todo">Todo</option>
+            <option value="in-progress">In Progress</option>
+            <option value="done">Done</option>
+          </select>
+          <svg class="sel-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </label>
+        <label class="pill-select">
+          <select id="miniTagFilter" aria-label="Filter by tag">
+            <option value="" selected>All tags</option>
+          </select>
+          <svg class="sel-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </label>
+      </div>
       <div id="miniTaskList" class="mt16"></div>
     </div>
     <div id="miniKanbanPane" class="mt16 hidden-modal">

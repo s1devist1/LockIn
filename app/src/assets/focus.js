@@ -83,15 +83,23 @@
   });
   function refreshLinkedLine() {
     var t = linkedTask();
-    if (!t) { linkedLine.classList.add("hidden-modal"); return; }
+    if (!t) { linkedLine.classList.add("hidden-modal"); linkedLine.innerHTML = ""; return; }
     linkedLine.classList.remove("hidden-modal");
     linkedLine.innerHTML = "";
+    var icon = document.createElement("span");
+    icon.className = "lt-icon"; icon.textContent = "🎯"; icon.setAttribute("aria-hidden", "true");
+    var middle = document.createElement("span");
+    var label = document.createElement("span");
+    label.className = "lt-label"; label.textContent = "Focusing on";
+    label.style.display = "block";
     var txt = document.createElement("span");
-    txt.textContent = "Focusing on: " + t.text + " ";
+    txt.className = "lt-text"; txt.textContent = t.text;
+    middle.appendChild(label); middle.appendChild(txt);
     var clear = document.createElement("button");
     clear.type = "button"; clear.className = "btn btn-ghost btn-sm"; clear.textContent = "Clear";
+    clear.setAttribute("aria-label", "Clear linked task");
     clear.addEventListener("click", function () { setLinkedTaskId(null); refreshLinkedLine(); persistRunning(); });
-    linkedLine.appendChild(txt); linkedLine.appendChild(clear);
+    linkedLine.appendChild(icon); linkedLine.appendChild(middle); linkedLine.appendChild(clear);
   }
 
   /* ---------- sound ---------- */
@@ -202,14 +210,16 @@
   function logFocusSession(minutes, startDate, endDate) {
     if (!minutes || minutes < 1) return null;
     var pending = S.loadPendingLog();
-    var task = linkedTask();
+    var task = null;
+    if (pending.taskId) task = S.loadTasks().find(function (t) { return t.id === pending.taskId; }) || null;
+    if (!task) task = linkedTask();
     var session = {
       id: S.uid(),
       title: pending.title || (task ? task.text : "") || "Focus session",
       note: pending.description || "",
       taskId: task ? task.id : null,
       taskText: task ? task.text : "",
-      tagId: selectedTagId(),
+      tagId: pending.tagId || selectedTagId(),
       start: startDate.toISOString(),
       end: endDate.toISOString(),
       minutes: minutes,
@@ -404,29 +414,95 @@
   var logDescInput = document.getElementById("logDescInput");
   var logSaveBtn = document.getElementById("logSaveBtn");
   var logStatus = document.getElementById("logStatus");
+  var logTagSelect = document.getElementById("logTagSelect");
+  var logTaskSelect = document.getElementById("logTaskSelect");
+  var logInfo = document.getElementById("logInfo");
+  var logBaseline = null;
+  function logCurrentValues() {
+    return {
+      title: logTitleInput.value,
+      description: logDescInput.value,
+      tagId: logTagSelect.value || null,
+      taskId: logTaskSelect.value || null
+    };
+  }
+  function fillLogSelects() {
+    var savedTag = logTagSelect.value, savedTask = logTaskSelect.value;
+    logTagSelect.innerHTML = '<option value="">No tag</option>';
+    S.flatTags().forEach(function (e) {
+      var o = document.createElement("option");
+      o.value = e.tag.id; o.textContent = (e.depth ? "  ".repeat(e.depth) : "") + e.label;
+      logTagSelect.appendChild(o);
+    });
+    logTaskSelect.innerHTML = '<option value="">No linked todo</option>';
+    S.loadTasks().forEach(function (t) {
+      var o = document.createElement("option");
+      o.value = t.id; o.textContent = t.text;
+      logTaskSelect.appendChild(o);
+    });
+    if (savedTag) logTagSelect.value = savedTag;
+    if (savedTask) logTaskSelect.value = savedTask;
+  }
+  function refreshLogInfo() {
+    var v = logCurrentValues();
+    var tag = v.tagId ? S.tagById(v.tagId) : null;
+    var task = v.taskId ? S.loadTasks().find(function (t) { return t.id === v.taskId; }) : null;
+    var c = cfg();
+    var parts = [];
+    parts.push("Tag: " + (tag ? S.tagDisplayName(tag) : "No tag"));
+    parts.push("Todo: " + (task ? task.text : "None linked"));
+    parts.push(c.mode === "stopwatch" ? "Stopwatch mode" : "Timer: " + c.focusMinutes + " min × " + c.iterations);
+    logInfo.textContent = parts.join(" · ");
+  }
   document.getElementById("logBtn").addEventListener("click", function () {
     var pending = S.loadPendingLog();
     var task = linkedTask();
+    fillLogSelects();
     logTitleInput.value = pending.title || (task ? task.text : "");
     logDescInput.value = pending.description || "";
+    logTagSelect.value = pending.tagId || selectedTagId() || "";
+    logTaskSelect.value = pending.taskId || (task ? task.id : "") || "";
+    logBaseline = logCurrentValues();
+    refreshLogInfo();
     refreshLogState();
     openModal("logModal");
   });
   function refreshLogState() {
-    var pending = S.loadPendingLog();
-    var dirty = logTitleInput.value !== (pending.title || (linkedTask() ? linkedTask().text : "")) || logDescInput.value !== (pending.description || "");
-    /* dirty if different from last saved pending (title fallback aside handled on open) */
-    var saved = pending;
-    dirty = logTitleInput.value !== (saved.title || "") || logDescInput.value !== (saved.description || "");
-    if (!dirty && linkedTask() && !saved.title) dirty = logTitleInput.value !== linkedTask().text && logTitleInput.value !== "";
+    var cur = logCurrentValues();
+    var dirty = !logBaseline || JSON.stringify(cur) !== JSON.stringify(logBaseline);
     logSaveBtn.disabled = !dirty;
     logSaveBtn.textContent = dirty ? "Save changes" : "Up to Date";
     logStatus.textContent = dirty ? "Pending changes" : "No pending changes";
+    refreshLogInfo();
   }
   [logTitleInput, logDescInput].forEach(function (inp) { inp.addEventListener("input", refreshLogState); });
+  [logTagSelect, logTaskSelect].forEach(function (sel) { sel.addEventListener("change", refreshLogState); });
+  document.querySelectorAll("[data-md-log]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var kind = btn.getAttribute("data-md-log");
+      var start = logDescInput.selectionStart || 0, end = logDescInput.selectionEnd || 0;
+      var value = logDescInput.value;
+      var selectedText = value.slice(start, end) || "text";
+      var replacement;
+      if (kind === "bold") replacement = "**" + selectedText + "**";
+      else if (kind === "italic") replacement = "*" + selectedText + "*";
+      else if (kind === "bullet") replacement = selectedText.split("\n").map(function (l) { return "- " + l.replace(/^- /, ""); }).join("\n");
+      else replacement = selectedText.split("\n").map(function (l, i) { return (i + 1) + ". " + l.replace(/^\d+[.)]\s+/, ""); }).join("\n");
+      logDescInput.value = value.slice(0, start) + replacement + value.slice(end);
+      logDescInput.focus();
+      logDescInput.selectionStart = start;
+      logDescInput.selectionEnd = start + replacement.length;
+      refreshLogState();
+    });
+  });
   document.getElementById("logForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    S.savePendingLog({ title: logTitleInput.value.trim(), description: logDescInput.value });
+    var v = logCurrentValues();
+    S.savePendingLog({ title: v.title.trim(), description: v.description, tagId: v.tagId, taskId: v.taskId });
+    if (v.tagId) { setSelectedTagId(v.tagId); refreshTagButton(); }
+    setLinkedTaskId(v.taskId);
+    refreshLinkedLine();
+    logBaseline = logCurrentValues();
     refreshLogState();
     toast("Log saved for your sessions");
   });
@@ -449,27 +525,103 @@
     setMiniTab(true);
     openModal("todoModal");
   });
+  var editingMiniId = null;
   function fillMiniTags() {
     var sel = document.getElementById("miniTagSelect");
-    var cur = sel.value;
+    var filterSel = document.getElementById("miniTagFilter");
+    var cur = sel.value, curFilter = filterSel ? filterSel.value : "";
     sel.innerHTML = '<option value="">Select tag</option>';
+    if (filterSel) filterSel.innerHTML = '<option value="">All tags</option>';
     S.flatTags().forEach(function (e) {
+      var label = (e.depth ? "  ".repeat(e.depth) : "") + e.label;
       var o = document.createElement("option");
-      o.value = e.tag.id; o.textContent = (e.depth ? "  ".repeat(e.depth) : "") + e.label;
+      o.value = e.tag.id; o.textContent = label;
       sel.appendChild(o);
+      if (filterSel) {
+        var o2 = document.createElement("option");
+        o2.value = e.tag.id; o2.textContent = e.label;
+        filterSel.appendChild(o2);
+      }
     });
     sel.value = cur || "";
+    if (filterSel) filterSel.value = curFilter || "";
+    if (filterSel && !filterSel.dataset.bound) {
+      filterSel.dataset.bound = "1";
+      filterSel.addEventListener("change", renderMiniTodo);
+    }
+    var statusSel = document.getElementById("miniStatusFilter");
+    if (statusSel && !statusSel.dataset.bound) {
+      statusSel.dataset.bound = "1";
+      statusSel.addEventListener("change", renderMiniTodo);
+    }
   }
   function renderMiniTodo() {
     fillMiniTags();
     var list = document.getElementById("miniTaskList");
     list.innerHTML = "";
-    var tasks = S.loadTasks();
-    if (!tasks.length) { list.innerHTML = '<p class="muted">No tasks yet. Add one above, or open the Todo List page.</p>'; return; }
+    var allTasks = S.loadTasks();
+    var statusVal = document.getElementById("miniStatusFilter") ? document.getElementById("miniStatusFilter").value : "all";
+    var tagVal = document.getElementById("miniTagFilter") ? document.getElementById("miniTagFilter").value : "";
+    var tasks = allTasks.filter(function (t) {
+      if (statusVal === "active" && t.status === "done") return false;
+      if (statusVal === "todo" && t.status !== "todo") return false;
+      if (statusVal === "in-progress" && t.status !== "in-progress") return false;
+      if (statusVal === "done" && t.status !== "done") return false;
+      if (tagVal && t.tagId !== tagVal) return false;
+      return true;
+    });
+    if (!allTasks.length) { list.innerHTML = '<p class="muted">No tasks yet. Add one above, or open the Todo List page.</p>'; return; }
+    if (!tasks.length) { list.innerHTML = '<p class="muted">No tasks match these filters.</p>'; return; }
     tasks.forEach(function (task) {
       var row = document.createElement("div");
       row.className = "session-row";
-      if (linkedTaskId() === task.id) row.style.outline = "2px solid #22c55e";
+      if (linkedTaskId() === task.id) row.style.outline = "2px solid var(--accent)";
+
+      if (editingMiniId === task.id) {
+        var inp = document.createElement("input");
+        inp.type = "text"; inp.className = "task-edit-input"; inp.value = task.text;
+        inp.setAttribute("aria-label", "Edit task text"); inp.style.flex = "1";
+        var sel = document.createElement("select");
+        sel.className = "input"; sel.style.width = "auto"; sel.setAttribute("aria-label", "Task tag");
+        sel.innerHTML = '<option value="">No tag</option>';
+        S.flatTags().forEach(function (e) {
+          var o = document.createElement("option");
+          o.value = e.tag.id; o.textContent = (e.depth ? "  ".repeat(e.depth) : "") + e.label;
+          o.selected = e.tag.id === task.tagId;
+          sel.appendChild(o);
+        });
+        var saveBtn = document.createElement("button");
+        saveBtn.type = "button"; saveBtn.className = "btn btn-primary btn-sm"; saveBtn.textContent = "Save";
+        var cancelBtn = document.createElement("button");
+        cancelBtn.type = "button"; cancelBtn.className = "btn btn-ghost btn-sm"; cancelBtn.textContent = "Cancel";
+        function doSave() {
+          var text = inp.value.trim();
+          if (!text) { inp.focus(); return; }
+          var all = S.loadTasks().map(function (t) {
+            if (t.id === task.id) {
+              t.text = text;
+              t.tagId = sel.value || null;
+              t.tag = t.tagId ? S.tagDisplayName(S.tagById(t.tagId)) : "";
+            }
+            return t;
+          });
+          S.saveTasks(all);
+          editingMiniId = null;
+          renderMiniTodo();
+          toast("Task updated");
+        }
+        saveBtn.addEventListener("click", doSave);
+        cancelBtn.addEventListener("click", function () { editingMiniId = null; renderMiniTodo(); });
+        inp.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") doSave();
+          if (e.key === "Escape") { editingMiniId = null; renderMiniTodo(); }
+        });
+        row.appendChild(inp); row.appendChild(sel); row.appendChild(saveBtn); row.appendChild(cancelBtn);
+        list.appendChild(row);
+        setTimeout(function () { inp.focus(); inp.select(); }, 0);
+        return;
+      }
+
       var chk = document.createElement("input");
       chk.type = "checkbox"; chk.checked = task.status === "done";
       chk.setAttribute("aria-label", "Mark task as complete");
@@ -482,8 +634,9 @@
       var main = document.createElement("div"); main.className = "s-main";
       var title = document.createElement("div"); title.className = "session-title"; title.textContent = task.text;
       var meta = document.createElement("div"); meta.className = "session-meta";
+      var tagObj = task.tagId ? S.tagById(task.tagId) : null;
       meta.textContent = (task.status === "done" ? "Completed" : task.status === "in-progress" ? "In Progress" : "Todo") +
-        (task.tagId && S.tagById(task.tagId) ? " · " + S.tagDisplayName(S.tagById(task.tagId)) : "");
+        (tagObj ? " · " + S.tagDisplayName(tagObj) : "");
       main.appendChild(title); main.appendChild(meta);
       var focusBtn = document.createElement("button");
       focusBtn.type = "button"; focusBtn.className = "btn btn-ghost btn-sm";
@@ -493,15 +646,24 @@
         refreshLinkedLine(); renderMiniTodo(); persistRunning();
         if (linkedTaskId()) toast("Linked task for your focus sessions");
       });
+      var editBtn = document.createElement("button");
+      editBtn.type = "button"; editBtn.className = "icon-btn"; editBtn.textContent = "✎";
+      editBtn.setAttribute("aria-label", "Edit task " + task.text);
+      editBtn.addEventListener("click", function () { editingMiniId = task.id; renderMiniTodo(); });
       var del = document.createElement("button");
       del.type = "button"; del.className = "icon-btn"; del.textContent = "×";
-      del.setAttribute("aria-label", "Delete task");
+      del.setAttribute("aria-label", "Delete task " + task.text);
       del.addEventListener("click", function () {
-        if (linkedTaskId() === task.id) setLinkedTaskId(null);
-        S.saveTasks(S.loadTasks().filter(function (t) { return t.id !== task.id; }));
-        refreshLinkedLine(); renderMiniTodo();
+        var proceed = function () {
+          if (linkedTaskId() === task.id) setLinkedTaskId(null);
+          S.saveTasks(S.loadTasks().filter(function (t) { return t.id !== task.id; }));
+          refreshLinkedLine(); renderMiniTodo();
+        };
+        if (window.KairuShell && window.KairuShell.confirmDialog) {
+          window.KairuShell.confirmDialog("Delete this task?", "“" + task.text + "” will be deleted. This cannot be undone.", "Delete").then(function (ok) { if (ok) proceed(); });
+        } else if (window.confirm("Delete this task?")) proceed();
       });
-      row.appendChild(chk); row.appendChild(main); row.appendChild(focusBtn); row.appendChild(del);
+      row.appendChild(chk); row.appendChild(main); row.appendChild(focusBtn); row.appendChild(editBtn); row.appendChild(del);
       list.appendChild(row);
     });
   }

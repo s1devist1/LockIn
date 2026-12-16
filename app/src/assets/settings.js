@@ -40,22 +40,40 @@
   });
 
   /* theme */
-  var themeLightBtn = document.getElementById("themeLightBtn");
-  var themeDarkBtn = document.getElementById("themeDarkBtn");
-  function refreshThemeButtons() {
-    var t = document.body.getAttribute("data-theme") || S.loadTheme();
-    themeLightBtn.classList.toggle("active", t === "light");
-    themeDarkBtn.classList.toggle("active", t === "dark");
-    var toggle = document.getElementById("themeToggle");
-    if (toggle) toggle.setAttribute("aria-checked", String(t === "dark"));
-  }
+  var THEME_OPTIONS = [
+    { id: "kairu-dark", name: "Kairu Dark", kind: "Dark", swatches: ["#101828", "#1e2939", "#2563eb"] },
+    { id: "kairu-light", name: "Kairu Light", kind: "Light", swatches: ["#f9fafb", "#ffffff", "#2563eb"] },
+    { id: "catppuccin-mocha", name: "Catppuccin Mocha", kind: "Dark", swatches: ["#1e1e2e", "#89b4fa", "#a6e3a1"] },
+    { id: "catppuccin-latte", name: "Catppuccin Latte", kind: "Light", swatches: ["#eff1f5", "#1e66f5", "#40a02b"] },
+    { id: "everforest-dark", name: "Everforest Dark", kind: "Dark", swatches: ["#2d353b", "#a7c080", "#7fbbb3"] },
+    { id: "everforest-light", name: "Everforest Light", kind: "Light", swatches: ["#fdf6e3", "#35a77c", "#3a94c5"] }
+  ];
   function setTheme(t) {
-    document.body.setAttribute("data-theme", t);
-    S.saveTheme(t);
+    if (window.KairuShell && window.KairuShell.setTheme) window.KairuShell.setTheme(t);
+    else { document.body.setAttribute("data-theme", S.normalizeTheme(t)); S.saveTheme(t); }
     refreshThemeButtons();
   }
-  themeLightBtn.addEventListener("click", function () { setTheme("light"); });
-  themeDarkBtn.addEventListener("click", function () { setTheme("dark"); });
+  function refreshThemeButtons() {
+    var grid = document.getElementById("themeGrid");
+    if (!grid) return;
+    var current = S.normalizeTheme(document.body.getAttribute("data-theme") || S.loadTheme());
+    grid.innerHTML = "";
+    THEME_OPTIONS.forEach(function (opt) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "theme-opt" + (opt.id === current ? " selected" : "");
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-checked", String(opt.id === current));
+      var swatches = opt.swatches.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join("");
+      btn.innerHTML = "<span>" + opt.name + '<span class="theme-kind">' + opt.kind + "</span></span>" +
+        '<span class="theme-swatches">' + swatches + "</span>";
+      btn.addEventListener("click", function () { setTheme(opt.id); });
+      grid.appendChild(btn);
+    });
+    var toggle = document.getElementById("themeToggle");
+    if (toggle) toggle.setAttribute("aria-checked", String(!S.isLightTheme(current)));
+  }
+  window.addEventListener("kairu-theme-changed", refreshThemeButtons);
 
   soundSwitch.addEventListener("click", function () {
     var on = soundSwitch.getAttribute("aria-checked") === "true";

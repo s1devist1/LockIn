@@ -1,5 +1,5 @@
 /* Shared styles for the full local Kairu app (loads after todo.css). */
-body[data-theme="dark"]{
+body[data-theme="dark"],body[data-theme="kairu-dark"]{
   --focus-circle:radial-gradient(circle at 50% 35%, #064e3b 0%, #022c22 55%, #011a14 100%);
   --focus-fg:#4ade80;
   --tile-blue:rgba(37,99,235,.16);
@@ -10,7 +10,7 @@ body[data-theme="dark"]{
   --modal-bg:#111a2b;
   --bar-track:rgba(148,163,184,.16);
 }
-body[data-theme="light"]{
+body[data-theme="light"],body[data-theme="kairu-light"]{
   --focus-circle:radial-gradient(circle at 50% 35%, #d1fae5 0%, #a7f3d0 60%, #6ee7b7 100%);
   --focus-fg:#047857;
   --tile-blue:rgba(37,99,235,.08);
@@ -244,3 +244,136 @@ body[data-theme="light"] .timer-time{color:#065f46}
 .settings-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--card-border)}
 .settings-row:last-child{border-bottom:0}
 .counter{font-size:11px;color:var(--muted-2);text-align:right;margin-top:4px}
+
+/* ============ themes (Catppuccin + Everforest) ============ */
+body[data-theme="catppuccin-mocha"]{
+  --bg:#1e1e2e; --sidebar-bg:#181825; --sidebar-border:#313244;
+  --card:#262639; --card-border:#45475a; --input-bg:#313244; --input-border:#45475a;
+  --pill-bg:#313244; --text:#cdd6f4; --text-soft:#cdd6f4; --muted:#a6adc8; --muted-2:#7f849c;
+  --brand-icon-bg:#cdd6f4; --brand-icon-fg:#1e1e2e; --plan-btn-bg:#313244; --plan-btn-border:#45475a;
+  --active-bg:#89b4fa; --active-fg:#1e1e2e; --accent:#89b4fa; --success:#a6e3a1;
+  --hover-bg:rgba(205,214,244,.09); --add-btn-bg:#585b70; --add-btn-fg:#e6e9ef;
+  --avatar-bg:#45475a; --action-bg:#313244; --action-border:#45475a; --toggle-bg:#585b70;
+  --shadow:0 6px 20px rgba(17,17,27,.45);
+  --focus-circle:radial-gradient(circle at 50% 35%, #2f4a3a 0%, #1e3328 55%, #14261d 100%); --focus-fg:#a6e3a1;
+}
+body[data-theme="catppuccin-latte"]{
+  --bg:#eff1f5; --sidebar-bg:#e6e9ef; --sidebar-border:#ccd0da;
+  --card:#ffffff; --card-border:#bcc0cc; --input-bg:#e6e9ef; --input-border:#bcc0cc;
+  --pill-bg:#ffffff; --text:#4c4f69; --text-soft:#4c4f69; --muted:#6c6f85; --muted-2:#8c8fa1;
+  --brand-icon-bg:#4c4f69; --brand-icon-fg:#eff1f5; --plan-btn-bg:#dce0e8; --plan-btn-border:#bcc0cc;
+  --active-bg:#1e66f5; --active-fg:#ffffff; --accent:#1e66f5; --success:#40a02b;
+  --hover-bg:rgba(76,79,105,.07); --add-btn-bg:#4c4f69; --add-btn-fg:#eff1f5;
+  --avatar-bg:#4c4f69; --action-bg:#ffffff; --action-border:#bcc0cc; --toggle-bg:#bcc0cc;
+  --shadow:0 6px 20px rgba(76,79,105,.14);
+  --focus-circle:radial-gradient(circle at 50% 35%, #d9f2d5 0%, #b8e6c3 60%, #8fd6a8 100%); --focus-fg:#2f7d32;
+}
+body[data-theme="everforest-dark"]{
+  --bg:#2d353b; --sidebar-bg:#272e33; --sidebar-border:#3d484d;
+  --card:#343f44; --card-border:#4a555b; --input-bg:#3d484d; --input-border:#4a555b;
+  --pill-bg:#343f44; --text:#d3c6aa; --text-soft:#d3c6aa; --muted:#9da9a0; --muted-2:#7a8478;
+  --brand-icon-bg:#d3c6aa; --brand-icon-fg:#2d353b; --plan-btn-bg:#3d484d; --plan-btn-border:#4a555b;
+  --active-bg:#7fbbb3; --active-fg:#272e33; --accent:#83c092; --success:#a7c080;
+  --hover-bg:rgba(211,198,170,.09); --add-btn-bg:#859289; --add-btn-fg:#272e33;
+  --avatar-bg:#4a555b; --action-bg:#343f44; --action-border:#4a555b; --toggle-bg:#859289;
+  --shadow:0 6px 20px rgba(0,0,0,.32);
+  --focus-circle:radial-gradient(circle at 50% 35%, #3f5240 0%, #2f4231 55%, #223026 100%); --focus-fg:#a7c080;
+}
+body[data-theme="everforest-light"]{
+  --bg:#fdf6e3; --sidebar-bg:#f3ead3; --sidebar-border:#e0d7b8;
+  --card:#fffdf4; --card-border:#d8cfb2; --input-bg:#f8f2dd; --input-border:#d8cfb2;
+  --pill-bg:#fffdf4; --text:#5c6a72; --text-soft:#5c6a72; --muted:#93a1a1; --muted-2:#a8b3a0;
+  --brand-icon-bg:#5c6a72; --brand-icon-fg:#fdf6e3; --plan-btn-bg:#f8f2dd; --plan-btn-border:#d8cfb2;
+  --active-bg:#3a94c5; --active-fg:#ffffff; --accent:#35a77c; --success:#8da101;
+  --hover-bg:rgba(92,106,114,.07); --add-btn-bg:#5c6a72; --add-btn-fg:#fdf6e3;
+  --avatar-bg:#5c6a72; --action-bg:#fffdf4; --action-border:#d8cfb2; --toggle-bg:#c9c2a4;
+  --shadow:0 6px 20px rgba(92,106,114,.16);
+  --focus-circle:radial-gradient(circle at 50% 35%, #e6f0d2 0%, #cfe3b8 60%, #a9cc8b 100%); --focus-fg:#556b2f;
+}
+body{--accent:#2563eb; --active-fg:#ffffff; --success:#22c55e}
+body[data-theme="catppuccin-latte"] .warn-box,body[data-theme="everforest-light"] .warn-box,body[data-theme="kairu-light"] .warn-box{color:#92400e}
+body[data-theme="catppuccin-mocha"] .timer-time{color:var(--focus-fg)}
+.timer-time{color:var(--focus-fg)}
+.side-link.active{color:var(--active-fg)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--active-fg)}
+.segmented button.active{background:var(--accent);color:var(--active-fg)}
+.task.done .check-btn{background:var(--accent);border-color:var(--accent)}
+.bar-fill,.prog-fill,.wd-fill{background:var(--success)}
+input:focus,select:focus,textarea:focus,.add-row input:focus,.select-wrap select:focus,.pill-select select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent)}
+
+/* theme picker (Settings) */
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:640px){.theme-grid{grid-template-columns:1fr}}
+.theme-opt{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--card-border);background:var(--input-bg);color:var(--text-soft);border-radius:14px;padding:11px 13px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.theme-opt:hover{filter:brightness(1.12)}
+.theme-opt.selected{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent)}
+.theme-opt .theme-kind{font-size:11px;font-weight:500;color:var(--muted);display:block}
+.theme-swatches{display:flex;gap:4px;margin-left:auto}
+.theme-swatches i{width:16px;height:16px;border-radius:999px;border:1px solid rgba(128,128,128,.35);display:block}
+
+/* tag swatches */
+.tm-tag-dot{width:10px;height:10px;border-radius:999px;flex:0 0 10px;margin-left:4px}
+.tm-swatches{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0 10px}
+.tm-swatch{width:26px;height:26px;border-radius:999px;border:2px solid transparent;cursor:pointer;padding:0}
+.tm-swatch.selected{border-color:var(--text);box-shadow:0 0 0 2px var(--card-bg,var(--bg))}
+
+/* ============ Material You-inspired polish ============ */
+body{--elev:0 8px 24px rgba(0,0,0,.18)}
+.content,.main{animation:pageIn .28s ease both}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.overlay{animation:pageIn .18s ease both}
+.modal-card{animation:modalIn .24s cubic-bezier(.2,.9,.25,1.05) both;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.tag-pop{animation:popIn .16s ease both;border-radius:16px}
+.btn{border-radius:999px;transition:transform .12s ease,filter .15s ease,box-shadow .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn-primary,.btn-green{box-shadow:0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent)}
+.card,.kcol3,.task,.session-row{border-radius:16px;transition:transform .15s ease,box-shadow .15s ease}
+.task:hover,.session-row:hover{transform:translateY(-1px);box-shadow:var(--elev)}
+.kcard{border-radius:12px;transition:transform .13s ease,box-shadow .13s ease}
+.kcard:hover{transform:translateY(-1px);box-shadow:var(--elev)}
+input[type="text"],input[type="number"],input[type="date"],input[type="time"],select.input,textarea.input{border-radius:12px;transition:border-color .15s ease,box-shadow .15s ease}
+.add-card{border-radius:18px}
+.tile{border-radius:16px}
+.side-link{border-radius:999px;padding:0 14px}
+.segmented{border-radius:999px}
+.segmented button{border-radius:999px}
+.tabs{border-radius:999px}
+.tabs button{border-radius:999px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--card-border);border-radius:999px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+
+/* focused-task banner (Focus page) */
+.linked-task-card{display:flex;align-items:center;gap:12px;max-width:560px;width:100%;text-align:left;border:2px solid var(--accent);border-radius:18px;padding:12px 16px;background:color-mix(in srgb, var(--accent) 10%, var(--card));box-shadow:var(--elev);animation:modalIn .25s ease both}
+.linked-task-card .lt-icon{font-size:22px}
+.linked-task-card .lt-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.linked-task-card .lt-text{font-size:17px;font-weight:700;color:var(--text);overflow-wrap:anywhere}
+.linked-task-card .btn{margin-left:auto;flex:0 0 auto}
+
+/* inline todo editing + drag reorder */
+.task-edit-input{flex:1;min-width:120px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:10px;color:var(--text);font-size:14px;font-family:inherit;padding:8px 11px;outline:none}
+.task-edit-input:focus{border-color:var(--accent)}
+.task-edit-select{width:auto !important;flex:0 0 auto}
+.drag-handle{cursor:grab;color:var(--muted-2);font-size:15px;line-height:1;padding:4px 2px;user-select:none;touch-action:none}
+.drag-handle:active{cursor:grabbing}
+.task.drag-over{outline:2px dashed var(--accent);outline-offset:-2px}
+.task.dragging{opacity:.45}
+.edit-btn{width:30px;height:30px;flex:0 0 30px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:14px}
+.edit-btn:hover{color:var(--accent);background:var(--hover-bg)}
+.status-badge{cursor:pointer;font-family:inherit}
+.status-badge:hover{filter:brightness(1.2)}
+
+/* confirm dialog */
+.confirm-card{max-width:420px}
+.confirm-card h2{font-size:17px;color:var(--text);margin:0}
+
+/* review day timeline bar */
+.day-bar{position:relative;height:44px;border-radius:12px;background:var(--bar-track);border:1px solid var(--card-border);margin-top:12px;overflow:hidden}
+.day-bar-block{position:absolute;top:6px;height:32px;border-radius:8px;background:var(--success);opacity:.9;min-width:6px}
+.day-bar-block.manual{background:#f59e0b}
+.day-bar-block.timed{background:#94a3b8}
+.day-bar-hours{display:flex;justify-content:space-between;font-size:10px;color:var(--muted-2);margin-top:5px}

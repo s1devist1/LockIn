@@ -101,14 +101,15 @@
     });
 
     var toggle = document.getElementById("themeToggle");
-    function applyTheme(t) {
-      document.body.setAttribute("data-theme", t);
-      if (toggle) toggle.setAttribute("aria-checked", String(t === "dark"));
-      S.saveTheme(t);
-    }
     applyTheme(S.loadTheme());
     if (toggle) toggle.addEventListener("click", function () {
-      applyTheme(document.body.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      var current = S.normalizeTheme(document.body.getAttribute("data-theme"));
+      var lastDark = "kairu-dark", lastLight = "kairu-light";
+      try {
+        lastDark = localStorage.getItem("kairu-theme-last-dark-v1") || lastDark;
+        lastLight = localStorage.getItem("kairu-theme-last-light-v1") || lastLight;
+      } catch (e) {}
+      setTheme(S.isLightTheme(current) ? lastDark : lastLight);
     });
 
     /* Mobile sidebar */
@@ -140,6 +141,20 @@
     window.KairuShellCloseSidebar = closeSidebar;
   }
 
+  function setTheme(name) {
+    var t = S.normalizeTheme(name);
+    document.body.setAttribute("data-theme", t);
+    S.saveTheme(t);
+    try {
+      localStorage.setItem(S.isLightTheme(t) ? "kairu-theme-last-light-v1" : "kairu-theme-last-dark-v1", t);
+    } catch (e) {}
+    var toggle = document.getElementById("themeToggle");
+    if (toggle) toggle.setAttribute("aria-checked", String(!S.isLightTheme(t)));
+    window.dispatchEvent(new CustomEvent("kairu-theme-changed", { detail: { theme: t } }));
+    return t;
+  }
+  function applyTheme(t) { return setTheme(t); }
+
   function escapeHtml(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -158,6 +173,46 @@
     t.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2800);
+  }
+
+  /* ---------- generic confirmation dialog ---------- */
+  var confirmResolve = null;
+  function ensureConfirm() {
+    if (document.getElementById("confirmOverlay")) return;
+    var wrap = document.createElement("div");
+    wrap.className = "overlay hidden-modal";
+    wrap.id = "confirmOverlay";
+    wrap.innerHTML =
+      '<div class="modal-card confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">' +
+        '<h2 id="confirmTitle">Are you sure?</h2>' +
+        '<p class="modal-sub" id="confirmMsg"></p>' +
+        '<div class="modal-foot">' +
+          '<button type="button" class="btn" id="confirmCancel">Cancel</button>' +
+          '<button type="button" class="btn btn-danger" id="confirmOk">Delete</button>' +
+        '</div></div>';
+    document.body.appendChild(wrap);
+    function done(v) {
+      wrap.classList.add("hidden-modal");
+      if (confirmResolve) { var r = confirmResolve; confirmResolve = null; r(v); }
+    }
+    wrap.querySelector("#confirmCancel").addEventListener("click", function () { done(false); });
+    wrap.querySelector("#confirmOk").addEventListener("click", function () { done(true); });
+    wrap.addEventListener("click", function (e) { if (e.target === wrap) done(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !wrap.classList.contains("hidden-modal")) done(false);
+    });
+  }
+  function confirmDialog(title, message, confirmLabel) {
+    ensureConfirm();
+    return new Promise(function (resolve) {
+      confirmResolve = resolve;
+      var wrap = document.getElementById("confirmOverlay");
+      wrap.querySelector("#confirmTitle").textContent = title || "Are you sure?";
+      wrap.querySelector("#confirmMsg").textContent = message || "";
+      wrap.querySelector("#confirmOk").textContent = confirmLabel || "Delete";
+      wrap.classList.remove("hidden-modal");
+      wrap.querySelector("#confirmCancel").focus();
+    });
   }
 
   /* ---------- Manage Tags modal ---------- */
@@ -221,9 +276,12 @@
       var row = document.createElement("div");
       row.className = "tm-tag-row" + (tag.id === tmSelectedId ? " selected" : "");
       row.style.paddingLeft = (8 + depth * 18) + "px";
+      var dot = document.createElement("span");
+      dot.className = "tm-tag-dot";
+      dot.style.background = S.tagColor(tag);
       var main = document.createElement("button");
       main.type = "button"; main.className = "tm-tag-name-btn";
-      main.textContent = tag.name;
+      main.textContent = (tag.icon ? tag.icon + " " : "") + tag.name;
       main.addEventListener("click", function () { tmSelectedId = tag.id; refreshTagManager(); });
       var addSub = document.createElement("button");
       addSub.type = "button"; addSub.className = "tm-mini-btn"; addSub.textContent = "+";
@@ -243,7 +301,7 @@
         notifyTagChange();
         refreshTagManager();
       });
-      row.appendChild(main); row.appendChild(addSub); row.appendChild(del);
+      row.appendChild(dot); row.appendChild(main); row.appendChild(addSub); row.appendChild(del);
       return row;
     }
     function walk(parentId, depth) {
@@ -296,22 +354,54 @@
     var renameInput = document.createElement("input");
     renameInput.type = "text"; renameInput.value = selected.name; renameInput.setAttribute("aria-label", "Rename tag");
     var saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "btn btn-primary btn-sm"; saveBtn.textContent = "Save";
+    var iconInput = document.createElement("input");
+    iconInput.type = "text"; iconInput.value = selected.icon || ""; iconInput.placeholder = "Emoji (optional)";
+    iconInput.setAttribute("aria-label", "Tag emoji or symbol"); iconInput.id = "tmIconInput";
+    iconInput.style.cssText = "width:110px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:8px;color:var(--text);padding:7px 10px;font-size:13px;font-family:inherit";
     saveBtn.addEventListener("click", function () {
       S.renameTag(selected.id, renameInput.value);
+      var tags = S.loadTags();
+      var t = tags.find(function (x) { return x.id === selected.id; });
+      if (t) { t.icon = iconInput.value.trim().slice(0, 8) || null; S.saveTags(tags); }
       refreshTagManager(); notifyTagChange();
     });
-    renameRow.appendChild(renameInput); renameRow.appendChild(saveBtn);
+    renameRow.appendChild(renameInput); renameRow.appendChild(iconInput); renameRow.appendChild(saveBtn);
+    var colorLabel = document.createElement("p"); colorLabel.className = "tm-detail-meta"; colorLabel.textContent = "Color";
+    var swatches = document.createElement("div"); swatches.className = "tm-swatches";
+    S.TAG_PALETTE.forEach(function (color) {
+      var sw = document.createElement("button");
+      sw.type = "button"; sw.className = "tm-swatch"; sw.style.background = color;
+      sw.setAttribute("aria-label", "Set tag color " + color);
+      if (S.tagColor(selected) === color) sw.classList.add("selected");
+      sw.addEventListener("click", function () {
+        var tags = S.loadTags();
+        var t = tags.find(function (x) { return x.id === selected.id; });
+        if (t) {
+          t.color = color;
+          t.icon = iconInput.value.trim().slice(0, 8) || null;
+          if (renameInput.value.trim()) t.name = renameInput.value.trim();
+          S.saveTags(tags);
+        }
+        refreshTagManager(); notifyTagChange();
+      });
+      swatches.appendChild(sw);
+    });
     var counts = document.createElement("p"); counts.className = "tm-detail-meta";
     counts.textContent = tasks.length + " task(s) · " + sessions.length + " session(s)";
     var delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "btn btn-danger-ghost btn-sm";
     delBtn.textContent = "Delete tag";
     delBtn.addEventListener("click", function () {
-      S.deleteTag(selected.id);
-      tmSelectedId = null;
-      refreshTagManager(); notifyTagChange();
-      toast("Tag deleted. Tasks that used it are now untagged.");
+      confirmDialog("Delete this tag?", "“" + S.tagDisplayName(selected) + "” and its sub-tags will be removed. Tasks and sessions using it will become untagged.", "Delete tag").then(function (ok) {
+        if (!ok) return;
+        S.deleteTag(selected.id);
+        tmSelectedId = null;
+        refreshTagManager(); notifyTagChange();
+        toast("Tag deleted. Tasks that used it are now untagged.");
+      });
     });
-    detail.appendChild(title); detail.appendChild(parentLine); detail.appendChild(renameRow); detail.appendChild(counts); detail.appendChild(delBtn);
+    detail.appendChild(title); detail.appendChild(parentLine); detail.appendChild(renameRow);
+    detail.appendChild(colorLabel); detail.appendChild(swatches);
+    detail.appendChild(counts); detail.appendChild(delBtn);
   }
 
   function notifyTagChange() {
@@ -340,6 +430,8 @@
     openTagManager: openTagManager,
     escapeHtml: escapeHtml,
     confirmAction: confirmAction,
+    confirmDialog: confirmDialog,
+    setTheme: setTheme,
     MONTHS: MONTHS
   };
 })();

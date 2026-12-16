@@ -14,7 +14,7 @@ a{text-decoration:none;color:inherit}
 svg{display:block}
 
 /* ---- theme tokens (dark is the reference screenshot) ---- */
-body[data-theme="dark"]{
+body[data-theme="dark"],body[data-theme="kairu-dark"]{
   --bg:#101828;
   --sidebar-bg:#101828;
   --sidebar-border:#1e2939;
@@ -41,7 +41,7 @@ body[data-theme="dark"]{
   --toggle-bg:#4b5563;
   --shadow:none;
 }
-body[data-theme="light"]{
+body[data-theme="light"],body[data-theme="kairu-light"]{
   --bg:#f9fafb;
   --sidebar-bg:#f5f5f5;
   --sidebar-border:#e5e7eb;

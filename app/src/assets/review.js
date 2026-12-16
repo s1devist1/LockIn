@@ -48,6 +48,78 @@
     return html;
   }
 
+  function mondayOf(key) {
+    var shift = (S.parseDay(key).getDay() + 6) % 7;
+    return S.addDays(key, -shift);
+  }
+  function renderReviewExtras(allSessions) {
+    var focusSessions = allSessions.filter(S.isFocusSession);
+    var monday = mondayOf(selected);
+    var sunday = S.addDays(monday, 6);
+    var weekMins = S.focusSessionsBetween(monday, sunday, null).reduce(function (a, s) { return a + S.sessionMinutes(s); }, 0);
+    var d = S.parseDay(selected);
+    var monthFirst = d.getFullYear() + "-" + S.pad(d.getMonth() + 1) + "-01";
+    var monthLast = S.addDays(monthFirst, S.daysInMonth(d.getFullYear(), d.getMonth()) - 1);
+    var monthMins = S.focusSessionsBetween(monthFirst, monthLast, null).reduce(function (a, s) { return a + S.sessionMinutes(s); }, 0);
+    var avg = focusSessions.length ? Math.round(S.sumMinutes(focusSessions) / focusSessions.length) : 0;
+    var weekEl = document.getElementById("revWeek");
+    if (weekEl) weekEl.textContent = S.fmtDuration(weekMins);
+    var monthEl = document.getElementById("revMonth");
+    if (monthEl) monthEl.textContent = S.fmtDuration(monthMins);
+    var avgEl = document.getElementById("revAvg");
+    if (avgEl) avgEl.textContent = S.fmtDuration(avg);
+    var insight = document.getElementById("revInsight");
+    if (insight) {
+      if (!focusSessions.length) {
+        insight.textContent = "No focus logged yet for this day — start a session from the Focus page.";
+      } else {
+        var hourTotals = {};
+        focusSessions.forEach(function (s) {
+          var h = new Date(s.start).getHours();
+          hourTotals[h] = (hourTotals[h] || 0) + S.sessionMinutes(s);
+        });
+        var bestHour = null, bestMins = 0;
+        Object.keys(hourTotals).forEach(function (h) { if (hourTotals[h] > bestMins) { bestMins = hourTotals[h]; bestHour = parseInt(h, 10); } });
+        var tagTotals = {};
+        focusSessions.forEach(function (s) { var k = s.tagId || ""; tagTotals[k] = (tagTotals[k] || 0) + S.sessionMinutes(s); });
+        var bestTagKey = null, bestTagMins = 0;
+        Object.keys(tagTotals).forEach(function (k) { if (tagTotals[k] > bestTagMins) { bestTagMins = tagTotals[k]; bestTagKey = k; } });
+        function hourLabel(h) { var ap = h >= 12 ? "PM" : "AM"; var hh = h % 12; if (hh === 0) hh = 12; return hh + " " + ap; }
+        insight.textContent = "Most focused around " + hourLabel(bestHour) + " (" + S.fmtDuration(bestMins) + ") · Top tag: " +
+          (bestTagKey ? S.tagDisplayName(S.tagById(bestTagKey)) : "No tag") + " (" + S.fmtDuration(bestTagMins) + ") · " +
+          focusSessions.length + " focus session(s) today.";
+      }
+    }
+    var blocks = document.getElementById("dayBarBlocks");
+    if (blocks) {
+      blocks.innerHTML = "";
+      allSessions.forEach(function (s) {
+        var start = new Date(s.start), end = new Date(s.end || s.start);
+        var startMin = start.getHours() * 60 + start.getMinutes();
+        var durMin = Math.max(1, Math.round((end - start) / 60000));
+        var block = document.createElement("div");
+        block.className = "day-bar-block" + (s.manual ? " manual" : S.isFocusSession(s) ? "" : " timed");
+        block.style.left = (startMin / 1440 * 100) + "%";
+        block.style.width = Math.max(1.2, durMin / 1440 * 100) + "%";
+        block.title = (s.title || "Session") + " · " + S.fmtClock(start) + " – " + S.fmtClock(end) + " · " + S.fmtDuration(durMin);
+        blocks.appendChild(block);
+      });
+    }
+  }
+  function visibleSessionsList(sessions) {
+    var q = (document.getElementById("sessionSearch") ? document.getElementById("sessionSearch").value : "").trim().toLowerCase();
+    var type = document.getElementById("sessionTypeFilter") ? document.getElementById("sessionTypeFilter").value : "all";
+    return sessions.filter(function (s) {
+      if (type === "focus" && !S.isFocusSession(s)) return false;
+      if (type === "timed" && S.isFocusSession(s)) return false;
+      if (type === "manual" && !s.manual) return false;
+      if (!q) return true;
+      var tag = s.tagId ? S.tagById(s.tagId) : null;
+      var hay = ((s.title || "") + " " + (s.note || "") + " " + (tag ? S.tagDisplayName(tag) : "") + " " + (s.taskText || "")).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+  }
+
   function render() {
     reviewDate.textContent = fmtHeaderDate(selected);
     document.getElementById("todayBtn").disabled = selected === S.todayKey();
@@ -55,8 +127,10 @@
     var focusSessions = sessions.filter(S.isFocusSession);
     revFocus.textContent = S.fmtDuration(S.sumMinutes(focusSessions));
     revSessions.textContent = focusSessions.length;
+    renderReviewExtras(sessions);
+    var visibleSessions = visibleSessionsList(sessions);
     sessionList.innerHTML = "";
-    sessions.forEach(function (s) {
+    visibleSessions.forEach(function (s) {
       var row = document.createElement("div");
       row.className = "session-row";
       var main = document.createElement("div"); main.className = "s-main";
@@ -81,6 +155,11 @@
         var mb = document.createElement("span"); mb.className = "badge manual"; mb.textContent = "Manual";
         row.appendChild(mb);
       }
+      var againBtn = document.createElement("button");
+      againBtn.type = "button"; againBtn.className = "icon-btn"; againBtn.textContent = "↻";
+      againBtn.title = "Log a similar session again";
+      againBtn.setAttribute("aria-label", "Log again");
+      againBtn.addEventListener("click", function () { openAdd(s); });
       var editBtn = document.createElement("button");
       editBtn.type = "button"; editBtn.className = "icon-btn"; editBtn.textContent = "✎";
       editBtn.setAttribute("aria-label", "Edit session");
@@ -89,14 +168,20 @@
       delBtn.type = "button"; delBtn.className = "icon-btn"; delBtn.textContent = "🗑";
       delBtn.setAttribute("aria-label", "Delete session");
       delBtn.addEventListener("click", function () {
-        if (!window.confirm("Delete this session? This cannot be undone.")) return;
-        S.saveSessions(S.loadSessions().filter(function (x) { return x.id !== s.id; }));
-        render(); toast("Session deleted");
+        var proceed = function () {
+          S.saveSessions(S.loadSessions().filter(function (x) { return x.id !== s.id; }));
+          render(); toast("Session deleted");
+        };
+        if (window.KairuShell && window.KairuShell.confirmDialog) {
+          window.KairuShell.confirmDialog("Delete this session?", "“" + (s.title || "Focus session") + "” will be deleted. This cannot be undone.", "Delete").then(function (ok) { if (ok) proceed(); });
+        } else if (window.confirm("Delete this session?")) proceed();
       });
-      row.appendChild(editBtn); row.appendChild(delBtn);
+      row.appendChild(againBtn); row.appendChild(editBtn); row.appendChild(delBtn);
       sessionList.appendChild(row);
     });
-    emptyBox.classList.toggle("hidden-modal", sessions.length > 0);
+    emptyBox.classList.toggle("hidden-modal", visibleSessions.length > 0);
+    var emptyText = emptyBox.querySelector("p");
+    if (emptyText) emptyText.textContent = sessions.length ? "No sessions match your search or filter." : "No focus sessions recorded for this day.";
   }
 
   /* ---------- date navigation ---------- */
@@ -189,14 +274,19 @@
     fEndTime.value = fmtFormTime(e);
     refreshDuration();
   }
-  function openAdd() {
+  function openAdd(preset) {
     editingId = null;
     modalTitle.textContent = "Add session";
     submitBtn.textContent = "Add session";
     fillTags();
-    fTitle.value = ""; fTag.value = ""; fNotes.value = ""; fFocus.checked = true;
+    var hasPreset = preset && typeof preset === "object" && (preset.title !== undefined || preset.minutes !== undefined);
+    fTitle.value = hasPreset ? (preset.title || "") : "";
+    fTag.value = hasPreset ? (preset.tagId || "") : "";
+    fNotes.value = hasPreset ? (preset.note || "") : "";
+    fFocus.checked = hasPreset ? S.isFocusSession(preset) : true;
     var end = new Date();
-    var start = new Date(end.getTime() - 60 * 60000);
+    var mins = hasPreset ? (S.sessionMinutes(preset) || 60) : 60;
+    var start = new Date(end.getTime() - mins * 60000);
     setFormTimes(start.toISOString(), end.toISOString());
     sessionModal.classList.remove("hidden-modal");
     fTitle.focus();
@@ -214,7 +304,11 @@
     sessionModal.classList.remove("hidden-modal");
     fTitle.focus();
   }
-  document.getElementById("addSessionBtn").addEventListener("click", openAdd);
+  document.getElementById("addSessionBtn").addEventListener("click", function () { openAdd(null); });
+  var sessionSearchEl = document.getElementById("sessionSearch");
+  if (sessionSearchEl) sessionSearchEl.addEventListener("input", render);
+  var sessionTypeEl = document.getElementById("sessionTypeFilter");
+  if (sessionTypeEl) sessionTypeEl.addEventListener("change", render);
   document.getElementById("manageTagsBtn").addEventListener("click", function () {
     if (window.KairuShell) window.KairuShell.openTagManager(function () { fillTags(); });
   });

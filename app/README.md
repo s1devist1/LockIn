@@ -32,8 +32,11 @@ and all sign-in flows are intentionally left out.
   Overview, Your Progress (qualifying days from your real sessions) and
   Settings (enroll locally, daily goal). Local only — no community.
 - `/settings/` — local profile (display name, primary focus, bio),
-  theme and sound preferences, export sessions (CSV) / all data (JSON),
-  reset focus data, clear all local data.
+  themes (Kairu Dark/Light, Catppuccin Mocha/Latte, Everforest
+  Dark/Light) and sound preferences, export sessions (CSV) / all data
+  (JSON), reset focus data, clear all local data. Todos support inline
+  editing (text + tag), drag-to-reorder, and delete confirmations;
+  tags support colors and emoji/symbols.
 
 Tags (with sub-tags) are managed from **Manage Tags** in the tag
 pickers: create, rename, nest and delete tags; tasks and sessions keep

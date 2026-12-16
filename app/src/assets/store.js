@@ -79,6 +79,15 @@
   }
   function saveTags(tags) { write(TAGS_KEY, tags); }
   function tagById(id) { return loadTags().find(function (t) { return t.id === id; }) || null; }
+  var TAG_PALETTE = ["#89b4fa", "#a6e3a1", "#fab387", "#f38ba8", "#cba6f7", "#94e2d5", "#f9e2af", "#eba0ac", "#7fbbb3", "#dbbc7f"];
+  function tagColor(tag) {
+    if (!tag) return "#94a3b8";
+    if (tag.color) return tag.color;
+    var name = tag.name || "";
+    var h = 0;
+    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    return TAG_PALETTE[h % TAG_PALETTE.length];
+  }
   function tagDisplayName(tag) {
     if (!tag) return "";
     var parts = [tag.name], cur = tag, guard = 0;
@@ -86,7 +95,8 @@
       cur = tagById(cur.parentId);
       if (cur) parts.unshift(cur.name);
     }
-    return parts.join(" · ");
+    var label = parts.join(" · ");
+    return tag.icon ? tag.icon + " " + label : label;
   }
   function flatTags() {
     var tags = loadTags(), out = [], byParent = {};
@@ -197,7 +207,11 @@
   function saveFocusSettings(patch) {
     write(FOCUS_CFG_KEY, Object.assign({}, loadFocusSettings(), patch || {}));
   }
-  function loadPendingLog() { return read(PENDING_LOG_KEY, { title: "", description: "" }); }
+  function loadPendingLog() {
+    var d = { title: "", description: "", tagId: null, taskId: null };
+    var s = read(PENDING_LOG_KEY, {});
+    return Object.assign({}, d, s && typeof s === "object" ? s : {});
+  }
   function savePendingLog(v) { write(PENDING_LOG_KEY, v); }
   function loadChallenges() {
     var d = { enrolled: {}, goals: {} };
@@ -234,8 +248,16 @@
   }
 
   /* ---------- theme ---------- */
-  function loadTheme() { var t = read(THEME_KEY, null); return t === "light" ? "light" : "dark"; }
-  function saveTheme(t) { try { localStorage.setItem(THEME_KEY, t); } catch (e) {} }
+  var THEMES = ["kairu-dark", "kairu-light", "catppuccin-mocha", "catppuccin-latte", "everforest-dark", "everforest-light"];
+  var LIGHT_THEMES = ["kairu-light", "catppuccin-latte", "everforest-light"];
+  function isLightTheme(t) { return LIGHT_THEMES.indexOf(t) !== -1; }
+  function normalizeTheme(t) {
+    if (t === "dark") return "kairu-dark";
+    if (t === "light") return "kairu-light";
+    return THEMES.indexOf(t) !== -1 ? t : "kairu-dark";
+  }
+  function loadTheme() { return normalizeTheme(read(THEME_KEY, null)); }
+  function saveTheme(t) { try { localStorage.setItem(THEME_KEY, normalizeTheme(t)); } catch (e) {} }
 
   /* ---------- export ---------- */
   function download(filename, content, type) {
@@ -279,6 +301,7 @@
     daysInMonth: daysInMonth, monthKey: monthKey,
     fmtDuration: fmtDuration, fmtHours: fmtHours, fmtClock: fmtClock, fmtClockTime: fmtClockTime, parseClockTime: parseClockTime, pad: pad,
     loadTags: loadTags, saveTags: saveTags, tagById: tagById, tagDisplayName: tagDisplayName, flatTags: flatTags,
+    TAG_PALETTE: TAG_PALETTE, tagColor: tagColor, THEMES: THEMES, LIGHT_THEMES: LIGHT_THEMES, isLightTheme: isLightTheme, normalizeTheme: normalizeTheme,
     childrenOf: childrenOf, descendantIds: descendantIds, addTag: addTag, renameTag: renameTag, deleteTag: deleteTag,
     loadTasks: loadTasks, saveTasks: saveTasks,
     loadSessions: loadSessions, saveSessions: saveSessions, sessionMinutes: sessionMinutes, isFocusSession: isFocusSession,
