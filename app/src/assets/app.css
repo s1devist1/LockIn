@@ -424,12 +424,10 @@ input[type="text"],input[type="number"],input[type="date"],input[type="time"],se
 .stat-icon{width:42px;height:42px;flex:0 0 42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px}
 .stat-label{display:block;font-size:12px;font-weight:600}
 .stat-value{display:block;font-size:21px;font-weight:800;color:var(--text);line-height:1.25;margin-top:2px}
-.month-dots{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:6px}
-@media(max-width:1100px){.month-dots{grid-template-columns:repeat(6,1fr)}}
-@media(max-width:640px){.month-dots{grid-template-columns:repeat(4,1fr)}}
-.month-dot-block{text-align:center;min-width:0}
-.dots-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;justify-items:center}
-.mdot{width:11px;height:11px;border-radius:999px;border:0;padding:0;background:var(--bar-track);cursor:pointer}
+.month-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 10px;margin-top:6px}
+.month-dot-block{flex:0 0 68px;width:68px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.dots-grid{display:grid;grid-template-columns:repeat(6,9px);gap:2px;justify-content:center;align-content:start;height:64px}
+.mdot{width:9px;height:9px;border-radius:999px;border:0;padding:0;background:var(--bar-track);cursor:pointer}
 .mdot:hover{transform:scale(1.25)}
 .mdot.future{opacity:.45}
 .month-dot-label{font-size:12px;color:var(--text-soft);margin-top:8px;font-weight:600}
