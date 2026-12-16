@@ -29,14 +29,28 @@
         </div>
       </div>
 
-      <section class="card mt24" aria-label="Weekly summary">
-        <h3>Weekly Summary</h3>
-        <div class="grid2 mt16" style="gap:10px">
-          <div class="tile tile-blue"><div class="tile-label">🕐 Focus Time</div><div class="tile-value" id="weekFocus">0m</div><div class="small muted" id="weekPrev">Previous week: 0m</div></div>
-          <div class="tile tile-blue"><div class="tile-label">✔ Sessions</div><div class="tile-value" id="weekSessions">0</div></div>
+      <section class="card mt24" aria-label="Weekly summary" style="text-align:center;padding:26px 18px">
+        <h3 style="text-align:center;margin-bottom:0">Weekly Summary</h3>
+        <div style="border-top:1px solid var(--card-border);margin:16px 0 22px"></div>
+        <div class="muted" style="font-size:13px">Focus Time</div>
+        <div id="weekFocus" style="font-size:30px;font-weight:800;color:var(--text)">0m</div>
+        <div class="small muted" id="weekPrevTotal">Previous week: 0m</div>
+        <div class="muted mt16" style="font-size:13px">Sessions</div>
+        <div id="weekSessions" style="font-size:24px;font-weight:800;color:var(--text)">0</div>
+      </section>
+
+      <section class="card mt16" aria-label="Weekly focus by tag">
+        <div class="donut-flex">
+          <svg id="weekDonut" class="donut-svg" viewBox="0 0 220 220" role="img" aria-label="Weekly focus by tag chart"></svg>
+          <div style="flex:1;min-width:230px">
+            <div id="weekDonutText"></div>
+            <div id="weekLegend" class="donut-legend"></div>
+          </div>
         </div>
-        <div class="week-grid" id="weekGrid"></div>
-        <p class="muted small mt16">Click a day to see its sessions in Day view.</p>
+      </section>
+
+      <section class="card mt16" aria-label="Daily focus this week">
+        <div class="week-chart" id="weekGrid"></div>
       </section>
     </div>
   </main>

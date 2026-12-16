@@ -206,6 +206,56 @@
 
   /* ================= DAY ================= */
   var daySelected = params.get("date") && /^\d{4}-\d{2}-\d{2}$/.test(params.get("date")) ? params.get("date") : S.todayKey();
+  function aggregateByTag(sessions) {
+    var agg = {};
+    sessions.forEach(function (s) {
+      var k = s.tagId || "";
+      agg[k] = (agg[k] || 0) + S.sessionMinutes(s);
+    });
+    return Object.keys(agg).sort(function (a, b) { return agg[b] - agg[a]; }).map(function (k) {
+      var tag = k ? S.tagById(k) : null;
+      return { key: k, label: tagLabel(k || null), color: tag ? S.tagColor(tag) : "#64748b", minutes: agg[k] };
+    });
+  }
+  function donutInner(segments, total) {
+    var C = 2 * Math.PI * 78;
+    var html = '<g transform="rotate(-90 110 110)">';
+    if (!segments.length || !total) {
+      html += '<circle cx="110" cy="110" r="78" fill="none" stroke="#4b5563" stroke-width="36"/>';
+      return html + "</g>";
+    }
+    var offset = 0;
+    segments.forEach(function (seg) {
+      var len = (seg.minutes / total) * C;
+      html += '<circle cx="110" cy="110" r="78" fill="none" stroke="' + seg.color + '" stroke-width="36" stroke-dasharray="' + len + " " + (C - len) + '" stroke-dashoffset="' + (-offset) + '"/>';
+      offset += len;
+    });
+    return html + "</g>";
+  }
+  function renderDonut(svgId, legendId, sessions, formatFn) {
+    var agg = aggregateByTag(sessions);
+    var total = agg.reduce(function (a, s) { return a + s.minutes; }, 0);
+    var svg = document.getElementById(svgId);
+    if (svg) svg.innerHTML = donutInner(agg, total);
+    var legend = document.getElementById(legendId);
+    if (legend) {
+      legend.innerHTML = "";
+      agg.forEach(function (seg) {
+        var row = document.createElement("div");
+        row.className = "legend-row";
+        var pct = total ? Math.round((seg.minutes / total) * 100) : 0;
+        row.innerHTML = '<span class="legend-dot" style="background:' + seg.color + '"></span>' +
+          "<span>" + esc(seg.label) + '</span><span class="legend-hours">' + formatFn(seg.minutes) + '</span><span class="legend-pct">' + pct + "%</span>";
+        legend.appendChild(row);
+      });
+    }
+    return agg;
+  }
+  function fmtHoursShort(mins) {
+    var h = Math.round((mins / 60) * 10) / 10;
+    return (h % 1 === 0 ? String(Math.round(h)) : String(h)) + "h";
+  }
+
   function renderDay() {
     var d = S.parseDay(daySelected);
     document.getElementById("dayTitle").textContent = d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
@@ -214,6 +264,49 @@
     document.getElementById("daySessions").textContent = sessions.length;
     var picker = document.getElementById("dayPicker");
     if (picker) picker.value = daySelected;
+    var arcTrack = document.getElementById("arcTrack");
+    if (arcTrack) {
+      arcTrack.innerHTML = "";
+      var sortedDay = sessions.slice().sort(function (a, b) { return new Date(a.start) - new Date(b.start); });
+      sortedDay.forEach(function (s) {
+        var start = new Date(s.start), end = new Date(s.end || s.start);
+        var startMin = start.getHours() * 60 + start.getMinutes();
+        var dur = Math.max(1, Math.round((end - start) / 60000));
+        var tag = s.tagId ? S.tagById(s.tagId) : null;
+        var block = document.createElement("div");
+        block.className = "arc-block" + (s.manual ? " manual" : "");
+        block.style.left = (startMin / 1440 * 100) + "%";
+        block.style.width = (dur / 1440 * 100) + "%";
+        block.style.backgroundColor = tag ? S.tagColor(tag) : "#3b82f6";
+        block.title = (s.title || "Focus session") + " · " + S.fmtClock(start) + " – " + S.fmtClock(end) + " · " + S.fmtDuration(dur);
+        if (dur / 1440 * 100 >= 6) block.textContent = s.title || "Focus";
+        arcTrack.appendChild(block);
+      });
+      var arcLegend = document.getElementById("arcLegend");
+      if (arcLegend) {
+        arcLegend.innerHTML = "";
+        if (!sortedDay.length) arcLegend.innerHTML = '<span class="muted small">Nothing logged yet today — your arc will appear here.</span>';
+        sortedDay.forEach(function (s) {
+          var tag2 = s.tagId ? S.tagById(s.tagId) : null;
+          var chip = document.createElement("span");
+          chip.className = "tag-pill";
+          var dot2 = document.createElement("span");
+          dot2.className = "tag-dot";
+          dot2.style.background = tag2 ? S.tagColor(tag2) : "#3b82f6";
+          chip.appendChild(dot2);
+          chip.appendChild(document.createTextNode(S.fmtClock(s.start) + " · " + S.fmtDuration(S.sessionMinutes(s)) + " · " + (s.title || "Focus session")));
+          arcLegend.appendChild(chip);
+        });
+      }
+      var arcNow = document.getElementById("arcNow");
+      if (arcNow) {
+        if (daySelected === S.todayKey()) {
+          var nowDate = new Date();
+          arcNow.classList.remove("hidden-modal");
+          arcNow.style.left = (((nowDate.getHours() * 60 + nowDate.getMinutes()) / 1440) * 100) + "%";
+        } else arcNow.classList.add("hidden-modal");
+      }
+    }
     var byTagEl = document.getElementById("byTag");
     if (byTagEl) {
       var dayAgg = {};
@@ -263,7 +356,14 @@
       var pk = S.addDays(monday, -7 + j);
       prevTotal += days[pk] ? days[pk].minutes : 0;
     }
-    document.getElementById("weekPrev").textContent = "Previous week: " + S.fmtDuration(prevTotal);
+    document.getElementById("weekPrevTotal").textContent = "Previous week: " + S.fmtDuration(prevTotal);
+    var weekSessionsList = focusSessions().filter(function (s) { var kk = S.dayKey(s.start); return kk >= monday && kk <= sunday; });
+    var weekAgg = renderDonut("weekDonut", "weekLegend", weekSessionsList, function (m) { return S.fmtDuration(m); });
+    var donutText = document.getElementById("weekDonutText");
+    if (donutText) {
+      donutText.innerHTML = weekAgg.length ? "" :
+        '<p class="muted" style="font-size:15px">No data — go to <a href="/focus/" style="color:var(--accent)">Focus page</a> to start a session</p>';
+    }
     var grid = document.getElementById("weekGrid");
     grid.innerHTML = "";
     var today = S.todayKey();
@@ -272,12 +372,12 @@
       var mins = days[k] ? days[k].minutes : 0;
       var card = document.createElement("button");
       card.type = "button";
-      card.className = "week-day" + (k === today ? " today" : "");
-      card.style.fontFamily = "inherit";
-      var h = maxMins > 0 ? Math.max(3, Math.round((mins / maxMins) * 54)) : 2;
-      card.innerHTML = '<div class="wd-name">' + dowNames[idx] + '</div><div class="wd-date">' + fmt(k) + '</div>' +
-        '<div class="wd-bar"><div class="wd-fill" style="height:' + h + 'px"></div></div>' +
-        '<div class="small" style="color:var(--text-soft)">' + (mins ? S.fmtDuration(mins) : "No data") + "</div>";
+      card.className = "week-col" + (k === today ? " today" : "");
+      card.title = fmt(k) + ": " + S.fmtDuration(mins);
+      var h = maxMins > 0 ? Math.max(3, Math.round((mins / maxMins) * 104)) : 3;
+      card.innerHTML = '<div class="week-col-val">' + S.fmtDuration(mins) + "</div>" +
+        '<div class="week-col-barwrap"><div class="week-col-bar" style="height:' + h + "px;" + (mins ? "" : "background:var(--bar-track)") + '"></div></div>' +
+        '<div class="week-col-name">' + dowNames[idx] + '</div><div class="week-col-date">' + fmt(k) + "</div>";
       card.addEventListener("click", function () { location.href = "/analytics-day/?date=" + k; });
       grid.appendChild(card);
     });
@@ -334,6 +434,39 @@
       }
       return best ? best + (best === 1 ? " day" : " days") : null;
     });
+
+    var yearAgg = renderDonut("yearDonut", "yearLegend", yearSessions, function (m) { return S.fmtHours(m); });
+    var yearLegendEl = document.getElementById("yearLegend");
+    if (yearLegendEl && !yearAgg.length) {
+      yearLegendEl.innerHTML = '<p class="muted">No focus sessions for ' + yearSelected + "</p><p class=\"muted small\">Start focusing to see your category breakdown</p>";
+    }
+    var monthDotsEl = document.getElementById("monthDots");
+    if (monthDotsEl) {
+      monthDotsEl.innerHTML = "";
+      var monthShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      var todayKeyNow = S.todayKey();
+      for (var mi2 = 0; mi2 < 12; mi2++) {
+        var totalDays2 = S.daysInMonth(yearSelected, mi2);
+        var monthTotal = 0;
+        var dotsHtml = "";
+        for (var dd = 1; dd <= totalDays2; dd++) {
+          var key2 = yearSelected + "-" + S.pad(mi2 + 1) + "-" + S.pad(dd);
+          var mins2 = days[key2] ? days[key2].minutes : 0;
+          monthTotal += mins2;
+          var alpha = mins2 ? Math.min(0.95, 0.3 + mins2 / 180) : 0;
+          var style2 = mins2 ? "background:rgba(74,222,128," + alpha + ")" : "";
+          var fut2 = key2 > todayKeyNow ? " future" : "";
+          dotsHtml += '<button type="button" class="mdot' + fut2 + '" data-date="' + key2 + '" style="' + style2 + '" title="' + key2 + ": " + S.fmtDuration(mins2) + '" aria-label="' + key2 + " " + S.fmtDuration(mins2) + '"></button>';
+        }
+        var block2 = document.createElement("div");
+        block2.className = "month-dot-block";
+        block2.innerHTML = '<div class="dots-grid">' + dotsHtml + '</div><div class="month-dot-label">' + monthShort[mi2] + '</div><div class="month-dot-total">' + fmtHoursShort(monthTotal) + "</div>";
+        monthDotsEl.appendChild(block2);
+      }
+      monthDotsEl.querySelectorAll("[data-date]").forEach(function (btn) {
+        btn.addEventListener("click", function () { location.href = "/analytics-day/?date=" + btn.getAttribute("data-date"); });
+      });
+    }
 
     var breakdown = document.getElementById("yearBreakdown");
     if (breakdown) {
