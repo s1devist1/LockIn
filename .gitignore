@@ -17,3 +17,6 @@ screenshots/
 
 *.log
 .DS_Store
+
+/NOTES.md
+/todo-reference.png
