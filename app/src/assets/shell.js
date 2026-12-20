@@ -418,11 +418,168 @@
   /* expose a generic confirm helper used by pages */
   function confirmAction(message) { return window.confirm(message); }
 
+  /* Material You custom dropdown menus for .select-wrap / .pill-select selects.
+     The native <select> stays in the DOM (hidden) as the value holder, so page
+     scripts that read .value or listen for "change" keep working unchanged. */
+  function initMaterialSelects() {
+    var selects = document.querySelectorAll(".select-wrap select, .pill-select select");
+    Array.prototype.forEach.call(selects, function (select) {
+      var wrap = select.closest(".select-wrap, .pill-select");
+      if (!wrap || wrap.getAttribute("data-md-select") === "1") return;
+      wrap.setAttribute("data-md-select", "1");
+      wrap.classList.add("md-menu-select");
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "md-select-btn";
+      btn.setAttribute("aria-haspopup", "listbox");
+      btn.setAttribute("aria-expanded", "false");
+      btn.setAttribute("aria-label", select.getAttribute("aria-label") || "");
+      var label = document.createElement("span");
+      label.className = "md-select-label";
+      btn.appendChild(label);
+      btn.insertAdjacentHTML("beforeend", '<svg class="md-select-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>');
+
+      var menu = document.createElement("div");
+      menu.className = "md-menu";
+      menu.setAttribute("role", "listbox");
+      menu.hidden = true;
+      wrap.appendChild(btn);
+      wrap.appendChild(menu);
+
+      select.setAttribute("aria-hidden", "true");
+      select.setAttribute("tabindex", "-1");
+
+      function tagColorForValue(v) {
+        if (!v || !S || typeof S.tagById !== "function") return null;
+        try {
+          var t = S.tagById(v);
+          return t ? S.tagColor(t) : null;
+        } catch (e) { return null; }
+      }
+      function syncLabel() {
+        var opt = select.options[select.selectedIndex];
+        label.innerHTML = "";
+        var color = tagColorForValue(opt ? opt.value : "");
+        if (color) {
+          var d = document.createElement("span");
+          d.className = "md-menu-dot";
+          d.style.background = color;
+          label.appendChild(d);
+        }
+        label.appendChild(document.createTextNode(opt ? opt.text : ""));
+      }
+      function closeMenu() {
+        menu.hidden = true;
+        wrap.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      }
+      function closeOtherMenus() {
+        document.querySelectorAll(".md-menu-select.open").forEach(function (w) {
+          if (w === wrap) return;
+          w.classList.remove("open");
+          var m = w.querySelector(".md-menu"); if (m) m.hidden = true;
+          var b = w.querySelector(".md-select-btn"); if (b) b.setAttribute("aria-expanded", "false");
+        });
+      }
+      function buildMenu() {
+        menu.innerHTML = "";
+        var colors = [];
+        var hasAnyColor = false;
+        Array.prototype.forEach.call(select.options, function (o) {
+          var c = tagColorForValue(o.value);
+          colors.push(c);
+          if (c) hasAnyColor = true;
+        });
+        Array.prototype.forEach.call(select.options, function (opt, idx) {
+          var item = document.createElement("button");
+          item.type = "button";
+          item.className = "md-menu-item";
+          item.setAttribute("role", "option");
+          item.setAttribute("aria-selected", opt.value === select.value ? "true" : "false");
+          item.disabled = !!opt.disabled;
+          if (colors[idx]) {
+            var dot = document.createElement("span");
+            dot.className = "md-menu-dot";
+            dot.style.background = colors[idx];
+            item.appendChild(dot);
+          }
+          var txt = document.createElement("span");
+          txt.textContent = opt.text;
+          item.appendChild(txt);
+          if (opt.value === select.value) {
+            var check = document.createElement("span");
+            check.className = "md-menu-check";
+            check.setAttribute("aria-hidden", "true");
+            check.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5"/></svg>';
+            item.appendChild(check);
+          }
+          item.addEventListener("click", function (e) {
+            e.preventDefault();
+            if (opt.disabled) return;
+            select.value = opt.value;
+            select.dispatchEvent(new Event("input", { bubbles: true }));
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+            syncLabel();
+            closeMenu();
+            btn.focus();
+          });
+          menu.appendChild(item);
+        });
+      }
+      function openMenu() {
+        closeOtherMenus();
+        syncLabel();
+        buildMenu();
+        menu.hidden = false;
+        wrap.classList.add("open");
+        btn.setAttribute("aria-expanded", "true");
+        var chosen = menu.querySelector('[aria-selected="true"]') || menu.querySelector(".md-menu-item:not([disabled])");
+        if (chosen) chosen.focus();
+      }
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (menu.hidden) openMenu(); else closeMenu();
+      });
+      btn.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); openMenu(); }
+      });
+      menu.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") { e.preventDefault(); closeMenu(); btn.focus(); }
+      });
+      document.addEventListener("pointerdown", function (e) {
+        if (wrap.classList.contains("open") && !wrap.contains(e.target)) closeMenu();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && wrap.classList.contains("open")) closeMenu();
+      });
+      select.addEventListener("change", syncLabel);
+      select.addEventListener("input", syncLabel);
+      if (window.MutationObserver) {
+        var mo = new MutationObserver(function () { syncLabel(); if (!menu.hidden) buildMenu(); });
+        mo.observe(select, { childList: true });
+      }
+      /* Page scripts sometimes reset the value with select.value = "" (no event fires). */
+      try {
+        var desc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(select), "value");
+        if (desc && desc.get && desc.set) {
+          Object.defineProperty(select, "value", {
+            configurable: true, enumerable: true,
+            get: function () { return desc.get.call(this); },
+            set: function (v) { desc.set.call(this, v); syncLabel(); }
+          });
+        }
+      } catch (e) {}
+      syncLabel();
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     renderSidebar();
+    initMaterialSelects();
   });
   /* If DOMContentLoaded already fired (script at end of body), render now too. */
-  if (document.readyState !== "loading") renderSidebar();
+  if (document.readyState !== "loading") { renderSidebar(); initMaterialSelects(); }
 
   window.KairuShell = {
     renderSidebar: renderSidebar,
