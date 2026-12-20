@@ -26,8 +26,8 @@ looks like a new, empty app.
 
 ## Removing it from a device
 
-Run `./uninstall.sh` (Linux/Mac) or double-click `uninstall.bat`
-(Windows) in the cloned folder. It removes the Desktop shortcut,
+Run `./uninstall.sh` (Linux/Mac) in the cloned folder.
+It removes the Desktop shortcut,
 stops this clone's tiny server, and asks before deleting the
 cloned folder. Python is left installed, GitHub is not touched,
 and browser-saved tasks are only erased if you also clear the
