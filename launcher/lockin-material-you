@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# LockIn Material You (stable-material-you) launcher: starts this copy's
+# local web server if needed (port 8767), then opens it in a Chromium
+# app window. This copy's data is stored separately from Live (8765)
+# and Testing (8766), because a different port = different browser
+# storage, so experiments in the other copies cannot touch it.
+
+set -u
+
+APP_DIR="/home/edroses/Documents/Craft Anything Tests/kairu-todo-stable-material-you/app/dist"
+PORT="8767"
+URL="http://127.0.0.1:${PORT}/todo/"
+LOG_FILE="/tmp/lockin-material-you-server.log"
+
+server_up() {
+  curl -fsS --max-time 2 "$URL" >/dev/null 2>&1
+}
+
+if ! server_up; then
+  nohup python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$APP_DIR" >"$LOG_FILE" 2>&1 &
+  for _ in $(seq 1 25); do
+    if server_up; then
+      break
+    fi
+    sleep 0.2
+  done
+fi
+
+exec chromium --app="$URL" --no-first-run --no-default-browser-check "$@"

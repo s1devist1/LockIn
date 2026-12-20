@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=LockIn Material You
+GenericName=LockIn Stable Material You (local)
+Comment=Stable copy of LockIn with the Material You look — separate from Live and Testing
+Exec=/home/edroses/.local/bin/lockin-material-you
+Icon=lockin
+Terminal=false
+StartupNotify=true
+Categories=Utility;
+Keywords=lockin;todo;focus;timer;productivity;material;
