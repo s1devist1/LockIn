@@ -91,6 +91,195 @@
     toast("Local data exported");
   });
 
+  /* import all local data (the JSON file from Export all data) */
+  var importBtn = document.getElementById("importBtn");
+  var importFile = document.getElementById("importFile");
+  var importPreview = document.getElementById("importPreview");
+  var importSummary = document.getElementById("importSummary");
+  var importModeWrap = document.getElementById("importModeWrap");
+  var importActions = document.getElementById("importActions");
+  var importConfirmBtn = document.getElementById("importConfirmBtn");
+  var pendingImport = null;
+
+  function isPlainObject(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
+  function cloneEntry(entry) {
+    var c = Object.assign({}, entry);
+    if (typeof c.id !== "string" || !c.id) c.id = S.uid();
+    return c;
+  }
+  function sanitizeList(data, key, validFn) {
+    if (!(key in data)) return null;
+    if (!Array.isArray(data[key])) throw new Error('"' + key + '" in the file is not a list.');
+    var valid = [], skipped = 0;
+    data[key].forEach(function (entry) {
+      if (isPlainObject(entry) && validFn(entry)) valid.push(cloneEntry(entry));
+      else skipped++;
+    });
+    return { items: valid, skipped: skipped };
+  }
+  function sanitizeImport(data) {
+    if (!isPlainObject(data)) throw new Error("This is not a LockIn export file.");
+    var out = { skipped: {} };
+    var tasks = sanitizeList(data, "tasks", function (t) { return typeof t.text === "string" && t.text.trim() !== ""; });
+    var tags = sanitizeList(data, "tags", function (t) { return typeof t.name === "string" && t.name.trim() !== ""; });
+    var sessions = sanitizeList(data, "sessions", function (s) { return !!s.start && !isNaN(Date.parse(s.start)); });
+    if (tasks) { out.tasks = tasks.items; out.skipped.tasks = tasks.skipped; }
+    if (tags) { out.tags = tags.items; out.skipped.tags = tags.skipped; }
+    if (sessions) { out.sessions = sessions.items; out.skipped.sessions = sessions.skipped; }
+    ["settings", "focusSettings", "pendingLog", "challenges"].forEach(function (key) {
+      if (key in data) {
+        if (!isPlainObject(data[key])) throw new Error('"' + key + '" in the file is not valid.');
+        out[key] = data[key];
+      }
+    });
+    if ("theme" in data) {
+      if (typeof data.theme !== "string") throw new Error('"theme" in the file is not valid.');
+      out.theme = S.normalizeTheme(data.theme);
+    }
+    var hasAny = false;
+    ["tasks", "tags", "sessions", "settings", "focusSettings", "pendingLog", "challenges", "theme"].forEach(function (key) {
+      if (key in out) hasAny = true;
+    });
+    if (!hasAny) throw new Error("No LockIn data was found in this file. Use a file from Export all data.");
+    return out;
+  }
+  function listPreview(label, current, incoming) {
+    var ids = {};
+    current.forEach(function (item) { if (item.id) ids[item.id] = true; });
+    var updates = 0;
+    incoming.forEach(function (item) { if (item.id && ids[item.id]) updates++; });
+    return label + ": " + incoming.length + " in file (" + updates + " update existing, " + (incoming.length - updates) + " new) — you have " + current.length + " now";
+  }
+  function buildSummary(data, fileName) {
+    var lines = ["File: " + fileName, ""];
+    if (data.tasks) lines.push(listPreview("Tasks", S.loadTasks(), data.tasks));
+    if (data.tags) lines.push(listPreview("Tags", S.loadTags(), data.tags));
+    if (data.sessions) lines.push(listPreview("Sessions", S.loadSessions(), data.sessions));
+    if (data.settings) lines.push("Settings: included");
+    if (data.focusSettings) lines.push("Focus timer settings: included");
+    if (data.pendingLog) lines.push("Unsaved focus log note: included");
+    if (data.challenges) lines.push("Challenges: included");
+    if (data.theme) lines.push("Theme: included");
+    var skippedTotal = (data.skipped.tasks || 0) + (data.skipped.tags || 0) + (data.skipped.sessions || 0);
+    if (skippedTotal > 0) lines.push("Skipped invalid entries: " + skippedTotal);
+    lines.push("", "Nothing has changed yet. Choose Merge or Replace, then confirm.");
+    return lines.join("\n");
+  }
+  function importMode() {
+    var checked = document.querySelector('input[name="importMode"]:checked');
+    return checked ? checked.value : "merge";
+  }
+  function refreshImportConfirm() {
+    if (importMode() === "replace") {
+      importConfirmBtn.textContent = "Replace my data";
+      importConfirmBtn.className = "btn btn-danger btn-sm";
+    } else {
+      importConfirmBtn.textContent = "Import (merge)";
+      importConfirmBtn.className = "btn btn-sm";
+    }
+  }
+  function showImportPanel(summary, isError) {
+    importSummary.textContent = summary;
+    importModeWrap.style.display = isError ? "none" : "";
+    importActions.style.display = isError ? "none" : "";
+    importPreview.classList.remove("hidden-modal");
+    if (!isError) refreshImportConfirm();
+  }
+  function hideImportPanel() {
+    importPreview.classList.add("hidden-modal");
+    pendingImport = null;
+    importFile.value = "";
+  }
+  function mergeLists(current, incoming) {
+    var result = [], pos = {};
+    function put(item) {
+      if (item.id && Object.prototype.hasOwnProperty.call(pos, item.id)) result[pos[item.id]] = item;
+      else { if (item.id) pos[item.id] = result.length; result.push(item); }
+    }
+    current.forEach(put);
+    incoming.forEach(put);
+    return result;
+  }
+  function mergedOrReplace(current, incoming, mode) {
+    return mergeLists(mode === "merge" ? current : [], incoming);
+  }
+  function applyImport(data, mode) {
+    if (data.tags) S.saveTags(mergedOrReplace(S.loadTags(), data.tags, mode));
+    if (data.tasks) S.saveTasks(mergedOrReplace(S.loadTasks(), data.tasks, mode));
+    if (data.sessions) S.saveSessions(mergedOrReplace(S.loadSessions(), data.sessions, mode));
+    if (data.settings) {
+      if (mode === "merge") S.saveSettings(data.settings);
+      else S.write(S.SETTINGS_KEY, data.settings);
+    }
+    if (data.focusSettings) {
+      if (mode === "merge") S.saveFocusSettings(data.focusSettings);
+      else S.write(S.FOCUS_CFG_KEY, data.focusSettings);
+    }
+    if (data.pendingLog) {
+      if (mode === "merge") S.savePendingLog(Object.assign({}, S.loadPendingLog(), data.pendingLog));
+      else S.savePendingLog(data.pendingLog);
+    }
+    if (data.challenges) {
+      var inc = {
+        enrolled: isPlainObject(data.challenges.enrolled) ? data.challenges.enrolled : {},
+        goals: isPlainObject(data.challenges.goals) ? data.challenges.goals : {}
+      };
+      if (mode === "merge") {
+        var cur = S.loadChallenges();
+        var enrolled = Object.assign({}, cur.enrolled);
+        Object.keys(inc.enrolled).forEach(function (k) { if (inc.enrolled[k]) enrolled[k] = inc.enrolled[k]; });
+        S.saveChallenges({ enrolled: enrolled, goals: Object.assign({}, cur.goals, inc.goals) });
+      } else {
+        S.saveChallenges(inc);
+      }
+    }
+    if (data.theme) {
+      if (window.KairuShell && window.KairuShell.setTheme) window.KairuShell.setTheme(data.theme);
+      else S.saveTheme(data.theme);
+    }
+  }
+
+  importBtn.addEventListener("click", function () { importFile.click(); });
+  document.querySelectorAll('input[name="importMode"]').forEach(function (radio) {
+    radio.addEventListener("change", refreshImportConfirm);
+  });
+  document.getElementById("importCancelBtn").addEventListener("click", hideImportPanel);
+  importConfirmBtn.addEventListener("click", function () {
+    if (!pendingImport) return;
+    var mode = importMode();
+    var data = pendingImport;
+    try {
+      applyImport(data, mode);
+    } catch (e) {
+      showImportPanel("Import failed — nothing was applied.\n" + (e && e.message ? e.message : e), true);
+      return;
+    }
+    hideImportPanel();
+    load();
+    if (window.KairuShell) window.KairuShell.renderSidebar();
+    refreshThemeButtons();
+    toast("Imported " + (data.tasks ? data.tasks.length + " task(s), " : "") + (data.tags ? data.tags.length + " tag(s), " : "") + (data.sessions ? data.sessions.length + " session(s) " : "") + "(" + (mode === "replace" ? "Replace" : "Merge") + ")");
+  });
+  importFile.addEventListener("change", function () {
+    var file = importFile.files && importFile.files[0];
+    if (!file) return;
+    pendingImport = null;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(String(reader.result || ""));
+        pendingImport = sanitizeImport(parsed);
+        showImportPanel(buildSummary(pendingImport, file.name), false);
+      } catch (e) {
+        showImportPanel("This file could not be imported.\n" + (e && e.message ? e.message : e) + "\n\nNothing has changed.", true);
+      }
+    };
+    reader.onerror = function () {
+      showImportPanel("This file could not be read.\n\nNothing has changed.", true);
+    };
+    reader.readAsText(file);
+  });
+
   /* reset focus data */
   var resetConfirm = document.getElementById("resetConfirm");
   document.getElementById("resetFocusBtn").addEventListener("click", function () { resetConfirm.classList.remove("hidden-modal"); });

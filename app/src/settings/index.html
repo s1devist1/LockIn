@@ -60,6 +60,23 @@
           <button type="button" class="btn btn-sm" id="exportAllBtn">Export all data</button>
         </div>
         <div class="settings-row">
+          <div><div class="cfg-label">Import All Local Data</div><div class="cfg-desc">Bring back a LockIn JSON export file. You see a preview first — nothing changes until you confirm.</div></div>
+          <button type="button" class="btn btn-sm" id="importBtn">Import data</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+        <div class="hidden-modal mt8" id="importPreview">
+          <div class="warn-box"><span aria-hidden="true">📥</span><span style="flex:1;white-space:pre-line" id="importSummary"></span></div>
+          <div id="importModeWrap" class="mt8">
+            <label style="display:block;margin:6px 0"><input type="radio" name="importMode" value="merge" checked> <strong>Merge</strong> — add the file’s data to what you have now (same-item updates win)</label>
+            <label style="display:block;margin:6px 0"><input type="radio" name="importMode" value="replace"> <strong>Replace</strong> — the file’s data becomes your data; current items not in the file are removed</label>
+            <div class="cfg-desc">Tip: use Export above first if you may want your current data back later.</div>
+          </div>
+          <div class="row mt8" style="justify-content:flex-end" id="importActions">
+            <button type="button" class="btn btn-sm" id="importCancelBtn">Cancel</button>
+            <button type="button" class="btn btn-sm" id="importConfirmBtn">Import (merge)</button>
+          </div>
+        </div>
+        <div class="settings-row">
           <div><div class="cfg-label">Reset Focus Data</div><div class="cfg-desc">Removes all your focus sessions. Tasks and tags stay.</div></div>
           <button type="button" class="btn btn-danger-ghost btn-sm" id="resetFocusBtn">Reset Focus Data</button>
         </div>
