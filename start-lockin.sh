@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LockIn Material You starter for Linux/macOS.
+# LockIn starter for Linux/macOS.
 # Double-clicking the desktop icon (made by install.sh) runs this file:
 # it starts a tiny Python web server for app/dist if needed, then opens
 # the app in the default browser at http://127.0.0.1:8767/todo/
@@ -60,4 +60,4 @@ if [ "${LOCKIN_NO_OPEN:-0}" != "1" ]; then
   fi
 fi
 
-echo "LockIn Material You is running at: $URL"
+echo "LockIn is running at: $URL"

@@ -1,4 +1,4 @@
-# LockIn Material You
+# LockIn
 
 A fully local, personal version of the LockIn productivity app
 (Todo, Kanban, Focus timer, Review, Analytics, Challenges, Settings).
@@ -12,9 +12,9 @@ You need Python installed once (from python.org, or your Linux
 package manager). LockIn itself needs no packages.
 
 - **Linux / Mac:** run `./install.sh` once, then click the
-  **LockIn Material You** shortcut on your Desktop.
+  **LockIn** shortcut on your Desktop.
 - **Windows:** double-click `install.bat` once, then click the
-  **LockIn Material You** shortcut on your Desktop.
+  **LockIn** shortcut on your Desktop.
 
 Prefer no shortcut? Run `./start-lockin.sh` (Linux/Mac) or
 double-click `start-lockin.bat` (Windows). The app opens at

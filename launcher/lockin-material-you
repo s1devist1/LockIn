@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LockIn Material You (stable-material-you) launcher: starts this copy's
+# LockIn (stable-material-you) launcher: starts this copy's
 # local web server if needed (port 8767), then opens it in a Chromium
 # app window. This copy's data is stored separately from Live (8765)
 # and Testing (8766), because a different port = different browser

@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=LockIn Material You
-GenericName=LockIn Stable Material You (local)
-Comment=Stable copy of LockIn with the Material You look — separate from Live and Testing
+Name=LockIn
+GenericName=LockIn (local)
+Comment=Your local LockIn app — Todo, Kanban, Focus, Review, Analytics and Challenges
 Exec=/home/edroses/.local/bin/lockin-material-you
 Icon=lockin
 Terminal=false

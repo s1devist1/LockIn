@@ -1,5 +1,5 @@
 @echo off
-rem LockIn Material You starter for Windows.
+rem LockIn starter for Windows.
 rem Double-clicking this file (or its Desktop shortcut) starts a tiny
 rem Python web server for app\dist if needed, then opens the browser
 rem at http://127.0.0.1:8767/todo/

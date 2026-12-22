@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LockIn Material You uninstaller for Linux/macOS. Run from the cloned folder:
+# LockIn uninstaller for Linux/macOS. Run from the cloned folder:
 #   ./uninstall.sh
 # It removes the Desktop shortcut made by install.sh and stops this clone's
 # tiny server. It then asks before deleting the cloned folder itself.
@@ -15,6 +15,7 @@ PORT="${LOCKIN_PORT:-8767}"
 # 1) Remove shortcuts created by install.sh (known filenames only).
 rm -f "$HOME/Desktop/lockin-material-you-clone.desktop"
 rm -f "$HOME/.local/share/applications/lockin-material-you-clone.desktop"
+rm -f "$HOME/Desktop/LockIn.command"
 rm -f "$HOME/Desktop/LockIn Material You.command"
 echo "Desktop shortcut removed."
 
